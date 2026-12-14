@@ -122,7 +122,7 @@ if (clips) {
   if (player) player.pause();
 }
 
-/* ---------- video visible-only playback (hero video no longer present — guard handles it) ---------- */
+/* ---------- autoplay hero + project videos while visible ---------- */
 const vids = $$("video[data-inview]");
 if (!reduce && "IntersectionObserver" in window && vids.length) {
   const io = new IntersectionObserver(entries => entries.forEach(e =>
@@ -415,9 +415,15 @@ function openProject(p) {
     fig.setAttribute("aria-label", `Enlarge: ${m.cap}`);
     if (m.type === "video") {
       fig.innerHTML = `
-        <video src="${m.src}" poster="${m.poster || ""}" muted loop playsinline preload="metadata"></video>
+        <video src="${m.src}" poster="${m.poster || ""}" autoplay muted loop playsinline preload="metadata"></video>
         <figcaption>▶ ${m.cap}</figcaption>`;
       const v = fig.querySelector("video");
+      // autoplay once the modal is rendered (respecting reduced motion)
+      if (!reduce) {
+        const tryPlay = () => v.play().catch(() => {});
+        if (v.readyState >= 2) tryPlay();
+        else v.addEventListener("loadeddata", tryPlay, { once: true });
+      }
       fig.addEventListener("mouseenter", () => { if (!reduce) v.play().catch(() => {}); });
       fig.addEventListener("mouseleave", () => v.pause());
       fig.addEventListener("focus",      () => { if (!reduce) v.play().catch(() => {}); });
@@ -477,9 +483,13 @@ function openProject(p) {
   if (shell) shell.scrollTop = 0;
 }
 
+/* pause all modal videos when the modal closes */
 if (projModal) {
   if (pmClose) pmClose.addEventListener("click", () => projModal.close());
   projModal.addEventListener("click", e => { if (e.target === projModal) projModal.close(); });
+  projModal.addEventListener("close", () => {
+    projModal.querySelectorAll("video").forEach(v => v.pause());
+  });
 }
 
 /* =========================================================
