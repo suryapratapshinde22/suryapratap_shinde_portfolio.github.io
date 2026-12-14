@@ -122,7 +122,7 @@ if (clips) {
   if (player) player.pause();
 }
 
-/* ---------- video visible-only playback (hero video no longer present — guard handles it) ---------- */
+/* ---------- video visible-only playback ---------- */
 const vids = $$("video[data-inview]");
 if (!reduce && "IntersectionObserver" in window && vids.length) {
   const io = new IntersectionObserver(entries => entries.forEach(e =>
@@ -472,6 +472,28 @@ function openProject(p) {
     pmLinks.append(a);
   });
 
+  /* ---- "Next project" block ---- */
+  const idx = PROJECTS.findIndex(x => x.id === p.id);
+  const next = PROJECTS[(idx + 1) % PROJECTS.length];
+  if (next) {
+    const a = document.createElement("a");
+    a.className = "pm-next";
+    a.href = "#projects";
+    a.innerHTML = `
+      <span><small>Next project →</small><br><strong>${next.title}</strong></span>
+      <span aria-hidden="true">→</span>`;
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      projModal.close();
+      setTimeout(() => {
+        const card = [...document.querySelectorAll(".proj-card")]
+          .find(c => c.textContent.includes(next.title));
+        if (card) card.click();
+      }, 140);
+    });
+    pmLinks.append(a);
+  }
+
   if (typeof projModal.showModal === "function") projModal.showModal();
   const shell = projModal.querySelector(".pm-shell");
   if (shell) shell.scrollTop = 0;
@@ -604,3 +626,206 @@ if (!reduce && "IntersectionObserver" in window) {
     revealIO.observe(el);
   });
 }
+
+/* =========================================================
+   INTERACTIVE LAYER
+   ========================================================= */
+
+/* ---------- 1. Hero flow canvas ---------- */
+(function initFlow() {
+  const canvas = $("#flow-canvas");
+  if (!canvas || reduce) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let w = 0, h = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+  const particles = [];
+  const N = 90;
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    w = r.width; h = r.height;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  addEventListener("resize", resize);
+
+  for (let i = 0; i < N; i++) {
+    particles.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: 0.6 + Math.random() * 1.4,
+      vy: (Math.random() - 0.5) * 0.6,
+      life: Math.random(),
+      hue: 200 + Math.random() * 80,
+      size: 1 + Math.random() * 1.6
+    });
+  }
+
+  function field(x, y, t) {
+    const cx = w * 0.62, cy = h * 0.45;
+    const dx = x - cx, dy = y - cy;
+    const d2 = dx * dx + dy * dy + 1;
+    const swirl = 38 / Math.sqrt(d2);
+    const fx = 1.0;
+    const fy = Math.sin((y + t * 18) / 46) * 0.35 + (-dy * swirl * 0.008) + (dx * swirl * 0.004);
+    return [fx, fy];
+  }
+
+  let raf = 0;
+  const t0 = performance.now();
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, w, h);
+
+    const g = ctx.createRadialGradient(w * 0.7, h * 0.4, 10, w * 0.7, h * 0.4, Math.max(w, h) * 0.8);
+    g.addColorStop(0, "rgba(43,60,255,0.06)");
+    g.addColorStop(1, "rgba(43,60,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    for (const p of particles) {
+      const [fx, fy] = field(p.x, p.y, t);
+      p.vx += fx * 0.06;
+      p.vy += fy * 0.06;
+      p.vx *= 0.97;
+      p.vy *= 0.97;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life += 0.004;
+
+      if (p.x > w + 20 || p.y < -20 || p.y > h + 20 || p.life > 1) {
+        p.x = -10;
+        p.y = Math.random() * h;
+        p.vx = 0.6 + Math.random() * 1.4;
+        p.vy = (Math.random() - 0.5) * 0.4;
+        p.life = 0;
+      }
+
+      const alpha = Math.sin(p.life * Math.PI) * 0.7;
+      ctx.strokeStyle = `hsla(${p.hue},90%,58%,${alpha})`;
+      ctx.lineWidth = p.size;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 4, p.y - p.vy * 4);
+      ctx.stroke();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { if (!raf) raf = requestAnimationFrame(frame); }
+        else { cancelAnimationFrame(raf); raf = 0; }
+      });
+    }, { threshold: 0.05 });
+    io.observe(canvas);
+  }
+  matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", e => {
+    if (e.matches) { cancelAnimationFrame(raf); raf = 0; canvas.style.display = "none"; }
+  });
+})();
+
+/* ---------- 2. Live HUD ---------- */
+(function initHUD() {
+  const visitedEl = $("#hud-visited");
+  const sectionEl = $("#hud-section");
+  const timeEl    = $("#hud-time");
+  const t0 = performance.now();
+  const seen = new Set();
+  const sectionIds = ["reel", "projects", "gallery", "research", "experience", "contact"];
+  const sectionMap = {
+    top: "hero", hero: "hero", about: "about", reel: "simulations",
+    projects: "projects", gallery: "gallery", tools: "toolkit",
+    research: "research", experience: "experience", contact: "contact"
+  };
+
+  function tickTime() {
+    if (timeEl) {
+      const s = ((performance.now() - t0) / 1000).toFixed(1);
+      timeEl.textContent = s + "s";
+    }
+    if (!reduce) requestAnimationFrame(tickTime);
+  }
+  if (timeEl && !reduce) requestAnimationFrame(tickTime);
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const id = e.target.id || "top";
+          seen.add(id);
+          if (sectionEl) sectionEl.textContent = sectionMap[id] || id;
+          if (visitedEl) visitedEl.textContent = `Visited ${seen.size} of 7 sections`;
+        }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["top", "hero", "about", ...sectionIds, "tools"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+})();
+
+/* ---------- 3. Section counter 00 / 06 ---------- */
+(function initCounter() {
+  const curEl = $("#sc-cur");
+  const totalEl = $("#sc-total");
+  const ids = ["top", "reel", "projects", "gallery", "research", "experience", "contact"];
+  if (totalEl) totalEl.textContent = String(ids.length - 1).padStart(2, "0");
+
+  if (!("IntersectionObserver" in window) || !curEl) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const idx = Math.max(0, ids.indexOf(e.target.id));
+        curEl.textContent = String(idx).padStart(2, "0");
+      }
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  ids.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+})();
+
+/* ---------- 4. Optional click sound (off by default) ---------- */
+(function initSound() {
+  const btn = $("#audio-toggle");
+  if (!btn) return;
+  let ctx = null;
+  let on = false;
+
+  function beep(freq = 660, dur = 0.07, vol = 0.04) {
+    if (!ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine";
+    o.frequency.value = freq;
+    g.gain.value = vol;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    o.stop(ctx.currentTime + dur);
+  }
+
+  function ensure() {
+    if (ctx) return;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  }
+
+  btn.addEventListener("click", () => {
+    on = !on;
+    btn.setAttribute("aria-pressed", String(on));
+    btn.textContent = on ? "♪ Sound on" : "♪ Sound off";
+    if (on) ensure();
+  });
+
+  document.addEventListener("click", e => {
+    if (!on || !ctx) return;
+    const t = e.target;
+    if (t.closest(".proj-card, .clip, .chips button, .btn, .masonry figure, .pm-links a, .pm-next")) {
+      beep(680, 0.06, 0.03);
+    }
+  }, true);
+})();
