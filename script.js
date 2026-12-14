@@ -142,9 +142,9 @@ const PROJECTS = [
     id: "aeroelastic",
     type: "Master's thesis · Technion",
     title: "Impact of Aerodynamic Modeling on Aeroelastic Simulations of Straight and Swept Wings",
-    short: "Compared MRM (strip theory), FEMAP (panel method), and EZair (Euler CFD) for static aeroelastic prediction of highly flexible Pazy wings (straight, 10°, and 20° swept).",
+    short: "Compared MRM (strip theory), FEMAP (panel method), and EZAir (Euler CFD) for static aeroelastic prediction of highly flexible Pazy wings (straight, 10°, and 20° swept).",
     cover: "assets/images/aeroelastic/pazy-wing.jpg",
-    tags: ["Static aeroelasticity", "Pazy Wing Benchmark", "Model fidelity", "EZair CFD"],
+    tags: ["Static aeroelasticity", "Pazy Wing Benchmark", "Model fidelity", "EZAir CFD"],
     stats: [
       { b: "3", s: "aerodynamic models" },
       { b: "0° / 10° / 20°", s: "sweep angles" },
@@ -157,7 +157,7 @@ const PROJECTS = [
       <ul>
         <li><b>MRM (Modal Rotation Method)</b> — Lowest fidelity. A nonlinear structural method for large deformations using strip theory with a rigid-wing constant C<sub>Lα</sub>. It does not resolve 3D or sweep effects.</li>
         <li><b>FEMAP (Panel Method)</b> — Intermediate fidelity. A potential-flow panel/doublet-lattice approach. It provides a good balance between accuracy and cost, updating loads with the deformed shape while keeping the aerodynamic surface planar.</li>
-        <li><b>EZair (Euler CFD)</b> — Highest fidelity. An implicit finite-volume Euler solver from ISCFDC. It resolves full 3D flow physics and captures the actual deformed geometry using a spline-based structural-aerodynamic coupling.</li>
+        <li><b>EZAir (Euler CFD)</b> — Highest fidelity. An implicit finite-volume Euler solver from ISCFDC. It resolves full 3D flow physics and captures the actual deformed geometry using a spline-based structural-aerodynamic coupling.</li>
       </ul>
       <h3>Structural modal basis</h3>
       <p>The same linear modal structural basis was used for all three aerodynamic approaches: six mode shapes extracted from FEM — 1st bending, 2nd bending, 1st torsion, 3rd bending, 1st in-plane bending, and a coupled bending–torsion mode. All six are shown in the gallery below.</p>
@@ -170,8 +170,8 @@ const PROJECTS = [
       { type: "img", src: "assets/images/aeroelastic/strip-theory.png", cap: "MRM strip-theory representation of the wing" },
       { type: "img", src: "assets/images/aeroelastic/mrm-method.png", cap: "Segmentation and reference lines in the Modal Rotation Method" },
       { type: "img", src: "assets/images/aeroelastic/femap-mesh.png", cap: "FEMAP panel method mesh for straight and 10° swept wings" },
-      { type: "img", src: "assets/images/aeroelastic/ezair-flow.png", cap: "EZair CFD flow visualization over straight wing" },
-      { type: "img", src: "assets/images/aeroelastic/ezair-coupling.png", cap: "EZair structural and aerodynamic grid coupling (20° sweep)" },
+      { type: "img", src: "assets/images/aeroelastic/ezair-flow.png", cap: "EZAir CFD flow visualization over straight wing" },
+      { type: "img", src: "assets/images/aeroelastic/ezair-coupling.png", cap: "EZAir structural and aerodynamic grid coupling (20° sweep)" },
       { type: "img", src: "assets/images/aeroelastic/mode-shapes-overview.png", cap: "Wing mode shapes overview" },
       { type: "img", src: "assets/images/aeroelastic/mode-1.png", cap: "Mode 1: 1st bending" },
       { type: "img", src: "assets/images/aeroelastic/mode-2.png", cap: "Mode 2: 2nd bending" },
@@ -516,7 +516,7 @@ const G = [
   ["aeroelastic", "mode-4.png", "Mode 4: 3rd bending"],
   ["aeroelastic", "mode-5.png", "Mode 5: 1st in-plane bending"],
   ["aeroelastic", "mode-6.png", "Mode 6: Coupled bending and torsion"],
-  ["aeroelastic", "lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZair"],
+  ["aeroelastic", "lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZAir"],
   ["aeroelastic", "twist.png", "Twist angle comparison"],
   ["aeroelastic", "displacement.png", "Wing displacement comparison"],
   ["aeroelastic", "swept-displacement.png", "Wing displacement versus sweep angle"],
