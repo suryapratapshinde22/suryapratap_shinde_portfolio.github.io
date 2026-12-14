@@ -159,8 +159,8 @@ const PROJECTS = [
         <li><b>FEMAP (Panel Method)</b> — Intermediate fidelity. A potential-flow panel/doublet-lattice approach. It provides a good balance between accuracy and cost, updating loads with the deformed shape while keeping the aerodynamic surface planar.</li>
         <li><b>EZAir (Euler CFD)</b> — Highest fidelity. An implicit finite-volume Euler solver from ISCFDC. It resolves full 3D flow physics and captures the actual deformed geometry using a spline-based structural-aerodynamic coupling.</li>
       </ul>
-      <h3>Structural modal basis</h3>
-      <p>The same linear modal structural basis was used for all three aerodynamic approaches: six mode shapes extracted from FEM — 1st bending, 2nd bending, 1st torsion, 3rd bending, 1st in-plane bending, and a coupled bending–torsion mode. All six are shown in the gallery below.</p>
+      <h3>Structural modal basis (FEMAP)</h3>
+      <p>The same linear modal structural basis was used for all three aerodynamic approaches: six structural mode shapes extracted from <b>FEMAP</b> — 1st bending, 2nd bending, 1st torsion, 3rd bending, 1st in-plane bending, and a coupled bending–torsion mode. All six FEMAP mode shapes are shown in the gallery below.</p>
       <h3>Key Findings</h3>
       <p>For straight wings, structural nonlinearities dominate. However, for swept wings, the 3D aerodynamics becomes critical. Load errors occur if the deformed 3D geometry is not resolved properly, indicating that aerodynamic fidelity requirements scale with planform sweep and deformation level.</p>
     `,
@@ -172,13 +172,13 @@ const PROJECTS = [
       { type: "img", src: "assets/images/aeroelastic/femap-mesh.png", cap: "FEMAP panel method mesh for straight and 10° swept wings" },
       { type: "img", src: "assets/images/aeroelastic/ezair-flow.png", cap: "EZAir CFD flow visualization over straight wing" },
       { type: "img", src: "assets/images/aeroelastic/ezair-coupling.png", cap: "EZAir structural and aerodynamic grid coupling (20° sweep)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-shapes-overview.png", cap: "Wing mode shapes overview" },
-      { type: "img", src: "assets/images/aeroelastic/mode-1.png", cap: "Mode 1: 1st bending" },
-      { type: "img", src: "assets/images/aeroelastic/mode-2.png", cap: "Mode 2: 2nd bending" },
-      { type: "img", src: "assets/images/aeroelastic/mode-3.png", cap: "Mode 3: 1st torsion" },
-      { type: "img", src: "assets/images/aeroelastic/mode-4.png", cap: "Mode 4: 3rd bending" },
-      { type: "img", src: "assets/images/aeroelastic/mode-5.png", cap: "Mode 5: 1st in-plane bending" },
-      { type: "img", src: "assets/images/aeroelastic/mode-6.png", cap: "Mode 6: Coupled bending and torsion" },
+      { type: "img", src: "assets/images/aeroelastic/femap-mode-shapes.png", cap: "FEMAP structural mode shapes (first 6 modes)" },
+      { type: "img", src: "assets/images/aeroelastic/mode-1.png", cap: "Mode 1: 1st bending (FEMAP)" },
+      { type: "img", src: "assets/images/aeroelastic/mode-2.png", cap: "Mode 2: 2nd bending (FEMAP)" },
+      { type: "img", src: "assets/images/aeroelastic/mode-3.png", cap: "Mode 3: 1st torsion (FEMAP)" },
+      { type: "img", src: "assets/images/aeroelastic/mode-4.png", cap: "Mode 4: 3rd bending (FEMAP)" },
+      { type: "img", src: "assets/images/aeroelastic/mode-5.png", cap: "Mode 5: 1st in-plane bending (FEMAP)" },
+      { type: "img", src: "assets/images/aeroelastic/mode-6.png", cap: "Mode 6: Coupled bending and torsion (FEMAP)" },
       { type: "img", src: "assets/images/aeroelastic/lift-slope.png", cap: "Lift-curve slope with elastic twist (FEMAP mesh sensitivity)" },
       { type: "img", src: "assets/images/aeroelastic/twist.png", cap: "Twist angle comparison" },
       { type: "img", src: "assets/images/aeroelastic/displacement.png", cap: "Wing displacement comparison" }
@@ -509,13 +509,13 @@ const G = [
   // ---- aeroelastic ----
   ["aeroelastic", "flow-field.png", "Flow field around the wing, Mach number and pressure"],
   ["aeroelastic", "mesh.png", "Wing surface mesh"],
-  ["aeroelastic", "mode-shapes-overview.png", "Wing mode shapes overview"],
-  ["aeroelastic", "mode-1.png", "Mode 1: 1st bending"],
-  ["aeroelastic", "mode-2.png", "Mode 2: 2nd bending"],
-  ["aeroelastic", "mode-3.png", "Mode 3: 1st torsion"],
-  ["aeroelastic", "mode-4.png", "Mode 4: 3rd bending"],
-  ["aeroelastic", "mode-5.png", "Mode 5: 1st in-plane bending"],
-  ["aeroelastic", "mode-6.png", "Mode 6: Coupled bending and torsion"],
+  ["aeroelastic", "femap-mode-shapes.png", "FEMAP structural mode shapes (first 6 modes)"],
+  ["aeroelastic", "mode-1.png", "Mode 1: 1st bending (FEMAP)"],
+  ["aeroelastic", "mode-2.png", "Mode 2: 2nd bending (FEMAP)"],
+  ["aeroelastic", "mode-3.png", "Mode 3: 1st torsion (FEMAP)"],
+  ["aeroelastic", "mode-4.png", "Mode 4: 3rd bending (FEMAP)"],
+  ["aeroelastic", "mode-5.png", "Mode 5: 1st in-plane bending (FEMAP)"],
+  ["aeroelastic", "mode-6.png", "Mode 6: Coupled bending and torsion (FEMAP)"],
   ["aeroelastic", "lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZAir"],
   ["aeroelastic", "twist.png", "Twist angle comparison"],
   ["aeroelastic", "displacement.png", "Wing displacement comparison"],
