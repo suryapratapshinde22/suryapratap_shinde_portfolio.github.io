@@ -83,7 +83,7 @@ h1{font-size:clamp(46px,6.6vw,92px);font-weight:800;letter-spacing:-.04em;line-h
 .clip[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,60,255,.16)}
 .clip img{width:96px;height:64px;object-fit:cover;border-radius:8px;background:#fff}
 
-/* ---------- projects grid (new) ---------- */
+/* ---------- projects grid ---------- */
 .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
 .proj-card{
   background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;
@@ -178,7 +178,7 @@ dialog img{max-height:78vh;width:auto;margin:auto}
 dialog p{margin:10px 4px 0;color:var(--mute);font-size:14px}
 #lb button,#proj-modal .pm-close{position:absolute;top:12px;right:12px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 16px;font:500 14px var(--body);cursor:pointer;z-index:2}
 
-/* ---------- project modal (new) ---------- */
+/* ---------- project modal ---------- */
 #proj-modal{
   position:fixed;inset:0;margin:auto;
   border:0;border-radius:22px;padding:0;
@@ -204,7 +204,9 @@ dialog p{margin:10px 4px 0;color:var(--mute);font-size:14px}
 .pm-body ul{margin:0 0 14px;padding-left:22px;color:#33406e}
 .pm-body li{margin:6px 0}
 .pm-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.pm-media figure{margin:0;background:var(--tint);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.pm-media figure{margin:0;background:var(--tint);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:transform .25s,box-shadow .25s}
+.pm-media figure:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(11,18,48,.3)}
+.pm-media figure:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .pm-media img,.pm-media video{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;display:block}
 .pm-media figcaption{padding:8px 12px;font-size:12px;color:var(--mute);background:#fff}
 .pm-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
@@ -215,6 +217,10 @@ dialog p{margin:10px 4px 0;color:var(--mute);font-size:14px}
 .pm-links a:hover{background:var(--ink);color:#fff}
 .pm-links a.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .pm-links a.primary:hover{background:var(--ink);border-color:var(--ink)}
+
+/* ---------- reveal on scroll ---------- */
+.reveal-me{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal-me.revealed{opacity:1;transform:none}
 
 /* ---------- responsive ---------- */
 @media(max-width:900px){
@@ -239,4 +245,5 @@ dialog p{margin:10px 4px 0;color:var(--mute);font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;scroll-behavior:auto!important;transition:none!important}
+  .reveal-me{opacity:1!important;transform:none!important}
 }
