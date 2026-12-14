@@ -63,11 +63,10 @@ function animateCount(el) {
   const suffix = el.dataset.suffix || "";
   const dur = 1400;
   const start = performance.now();
-  const from = 0;
   const step = now => {
     const t = Math.min(1, (now - start) / dur);
     const eased = 1 - Math.pow(1 - t, 3);
-    const v = from + (target - from) * eased;
+    const v = target * eased;
     el.textContent = v.toFixed(decimals) + suffix;
     if (t < 1) requestAnimationFrame(step);
     else el.textContent = target.toFixed(decimals) + suffix;
@@ -137,100 +136,55 @@ if (reduce) {
 
 /* =========================================================
    PROJECTS DATA
-   Each entry drives the card grid + the detail modal.
+   Expanded with data and media references from Seminar PPT/PDF
    ========================================================= */
 const PROJECTS = [
   {
     id: "aeroelastic",
     type: "Master's thesis · Technion",
     title: "Impact of Aerodynamic Modeling on Aeroelastic Simulations of Straight and Swept Wings",
-    short: "Compared MRM, FEMAP/Nastran panel method and EZair Euler CFD for static aeroelastic prediction of very flexible straight and swept wings.",
-    cover: "assets/images/aeroelastic/flow-field.png",
-    tags: ["Static aeroelasticity", "Model fidelity", "MATLAB"],
+    short: "Compared MRM (strip theory), FEMAP (panel method), and EZair (Euler CFD) for static aeroelastic prediction of highly flexible Pazy wings (straight, 10°, and 20° swept).",
+    cover: "assets/images/aeroelastic/pazy-wing.jpg", // NEW IMAGE FROM PPT
+    tags: ["Static aeroelasticity", "Pazy Wing Benchmark", "Model fidelity", "EZair CFD"],
     stats: [
       { b: "3", s: "aerodynamic models" },
-      { b: "2", s: "wing planforms" },
-      { b: "Prof. Daniella Raveh", s: "advisor" }
+      { b: "0° / 10° / 20°", s: "sweep angles" },
+      { b: ">50%", s: "tip deflection" }
     ],
     body: `
-      <p>This thesis studies how the choice of aerodynamic model changes the predicted static aeroelastic response of very flexible straight and swept wings. Three fidelity levels were compared against each other within a common structural framework:</p>
+      <p>This thesis investigates how the choice of aerodynamic model changes the predicted static aeroelastic response of very flexible wings. The <b>Pazy wing benchmark</b> was used because it exhibits strong geometric nonlinearities and large deformations (tip deflections over 50% of the span), causing classical linear aeroelastic assumptions to fail.</p>
+      <p>Three fidelity levels were compared against each other within a common linear modal structural framework, defined by the static aeroelastic equilibrium equation:</p>
+      <p style="text-align:center; font-style:italic; background:#f4f7fc; padding:10px; border-radius:8px;">[GK] ξ̄ = [GF] = Φᵀ F̄ₐ</p>
       <ul>
-        <li><b>Modal Rotation Method (MRM)</b> — a fast, low-fidelity strip-theory approach.</li>
-        <li><b>FEMAP + MSC Nastran panel method</b> — a mid-fidelity vortex-lattice / doublet-lattice model.</li>
-        <li><b>EZair Euler CFD</b> — a higher-fidelity steady Euler solver.</li>
+        <li><b>MRM (Modal Rotation Method)</b> — Lowest fidelity. A nonlinear structural method for large deformations using strip theory with a rigid-wing constant C<sub>Lα</sub>. It does not resolve 3D or sweep effects.</li>
+        <li><b>FEMAP (Panel Method)</b> — Intermediate fidelity. A potential-flow panel/doublet-lattice approach. It provides a good balance between accuracy and cost, updating loads with the deformed shape while keeping the aerodynamic surface planar.</li>
+        <li><b>EZair (Euler CFD)</b> — Highest fidelity. An implicit finite-volume Euler solver from ISCFDC. It resolves full 3D flow physics and captures the actual deformed geometry using a spline-based structural-aerodynamic coupling.</li>
       </ul>
-      <p>Lift-curve slope, elastic twist and vertical displacement were computed for both planforms as a function of sweep angle, and the divergence of the three models was quantified. The work isolates where low-fidelity modelling breaks down as flexibility grows, and provides a practical recommendation for aeroelastic design studies of highly flexible wings.</p>
-      <h3>What was measured</h3>
-      <ul>
-        <li>Lift-curve slope with elastic twist (FEMAP vs MRM vs EZair)</li>
-        <li>Twist angle and wing displacement distributions</li>
-        <li>Sensitivity of the above to sweep angle</li>
-        <li>Mode shapes (first bending, second bending, first torsion)</li>
-      </ul>
+      <h3>Key Findings</h3>
+      <p>For straight wings, structural nonlinearities dominate. However, for swept wings, the 3D aerodynamics becomes critical. Load errors occur if the deformed 3D geometry is not resolved properly, indicating that aerodynamic fidelity requirements scale with planform sweep and deformation level.</p>
     `,
     media: [
-      { type: "img", src: "assets/images/aeroelastic/flow-field.png", cap: "Flow field around the wing: Mach number and pressure" },
-      { type: "img", src: "assets/images/aeroelastic/mesh.png", cap: "Wing surface mesh" },
-      { type: "img", src: "assets/images/aeroelastic/mode-shapes.png", cap: "Wing mode shapes overview" },
-      { type: "img", src: "assets/images/aeroelastic/mode-a.png", cap: "Mode 1: First bending" },
-      { type: "img", src: "assets/images/aeroelastic/mode-b.png", cap: "Mode 2: Second bending" },
-      { type: "img", src: "assets/images/aeroelastic/mode-c.png", cap: "Mode 3: First torsion" },
-      { type: "img", src: "assets/images/aeroelastic/lift-slope.png", cap: "Lift-curve slope with elastic twist" },
+      { type: "img", src: "assets/images/aeroelastic/pazy-wing.jpg", cap: "Pazy wing benchmark undergoing large deformation" },
+      { type: "img", src: "assets/images/aeroelastic/swept-models.jpg", cap: "Swept Wing Models (0°, 10°, 20°)" },
+      { type: "img", src: "assets/images/aeroelastic/strip-theory.png", cap: "MRM strip-theory representation of the wing" },
+      { type: "img", src: "assets/images/aeroelastic/mrm-method.png", cap: "Segmentation and reference lines in the Modal Rotation Method" },
+      { type: "img", src: "assets/images/aeroelastic/femap-mesh.png", cap: "FEMAP panel method mesh for straight and 10° swept wings" },
+      { type: "img", src: "assets/images/aeroelastic/ezair-flow.png", cap: "EZair CFD flow visualization over straight wing" },
+      { type: "img", src: "assets/images/aeroelastic/ezair-coupling.png", cap: "EZair structural and aerodynamic grid coupling (20° sweep)" },
+      { type: "img", src: "assets/images/aeroelastic/lift-slope.png", cap: "Lift-curve slope with elastic twist (FEMAP mesh sensitivity)" },
       { type: "img", src: "assets/images/aeroelastic/twist.png", cap: "Twist angle comparison" },
-      { type: "img", src: "assets/images/aeroelastic/displacement.png", cap: "Wing displacement comparison" },
-      { type: "img", src: "assets/images/aeroelastic/swept-displacement.png", cap: "Displacement vs sweep angle" },
-      { type: "img", src: "assets/images/aeroelastic/swept-twist.png", cap: "Twist vs sweep angle" },
-      { type: "img", src: "assets/images/aeroelastic/swept-lift-slope.png", cap: "Lift-curve slope vs sweep angle" }
+      { type: "img", src: "assets/images/aeroelastic/displacement.png", cap: "Wing displacement comparison" }
     ],
     links: [
-      { label: "IACAS 2026 abstract", href: "#research" },
+      { label: "IACAS 2026 Abstract", href: "#research" },
       { label: "Email about this work", href: "mailto:suryapratapshinde22@gmail.com", primary: true }
-    ]
-  },
-  {
-    id: "intake",
-    type: "Avex Technology · internship",
-    title: "Mixed-Compression Supersonic Intake Optimization",
-    short: "Parametric study of ramp, cowl and diffuser angles using pressure recovery and mass-flow coefficient as metrics. Presented at IAES 2024.",
-    cover: "assets/images/intake/mach-contour.png",
-    tags: ["ANSYS Fluent", "Intake design", "Parametric study"],
-    stats: [
-      { b: "3", s: "geometry families" },
-      { b: "IAES 2024", s: "presented" },
-      { b: "2D planar", s: "configuration" }
-    ],
-    body: `
-      <p>The goal was to design and optimize a 2D planar mixed-compression supersonic intake for a representative flight condition, and to map how the primary geometric parameters influence performance.</p>
-      <p>Ramp, cowl and diffuser angles were swept in a parametric campaign in ANSYS Fluent. Two performance metrics drove the trade study:</p>
-      <ul>
-        <li><b>Pressure recovery</b> — total-pressure ratio at the engine face.</li>
-        <li><b>Mass-flow coefficient</b> — captured mass flow relative to the freestream tube.</li>
-      </ul>
-      <p>The best-performing geometry families were then examined across back-pressure cases to identify the onset of unstart and the stable operating range. The work was presented at IAES 2024.</p>
-      <h3>What was measured</h3>
-      <ul>
-        <li>Mach contour without back pressure (baseline)</li>
-        <li>Pressure ratio along the inlet</li>
-        <li>Back-pressure parametric sweep (operating stability)</li>
-        <li>Mesh and domain convergence checks</li>
-      </ul>
-    `,
-    media: [
-      { type: "img", src: "assets/images/intake/domain-mesh.png", cap: "Intake computational domain and mesh" },
-      { type: "img", src: "assets/images/intake/geometry.png", cap: "Intake geometry" },
-      { type: "img", src: "assets/images/intake/mach-contour.png", cap: "Mach contour without back pressure" },
-      { type: "img", src: "assets/images/intake/pressure-ratio.png", cap: "Pressure ratio along the inlet" },
-      { type: "img", src: "assets/images/intake/back-pressure-cases.png", cap: "Back-pressure parametric cases" }
-    ],
-    links: [
-      { label: "IAES 2024", href: "#research" }
     ]
   },
   {
     id: "cavity",
     type: "MIT ADT & SETU research",
     title: "Detached Eddy Simulation of Flow over a Frontal Cavity",
-    short: "2D axisymmetric frontal-cavity flows at Mach 2, 4 and 6: unsteadiness, bow-shock pulsation, pressure oscillations and thermal loading. Best Paper Award at ISRAADT 2022.",
+    short: "2D axisymmetric frontal-cavity flows at Mach 2, 4 and 6: flow unsteadiness, bow-shock pulsation, pressure oscillations and thermal loading. Best Paper Award at ISRAADT 2022.",
     cover: "assets/images/cavity/temp-contour-1.jpeg",
     tags: ["DES", "k-ω SST", "ANSYS Fluent"],
     stats: [
@@ -239,7 +193,7 @@ const PROJECTS = [
       { b: "Best Paper", s: "ISRAADT 2022" }
     ],
     body: `
-      <p>Frontal cavities in high-speed flight produce highly unsteady flow: a bow shock stands ahead of the cavity, and its interaction with the shear layer drives pressure and thermal oscillations on the cavity face. This work characterized that behaviour at Mach 2, 4 and 6 using Detached Eddy Simulation in ANSYS Fluent with the k-ω SST model.</p>
+      <p>Frontal cavities in high-speed flight produce highly unsteady flow: a bow shock stands ahead of the cavity, and its interaction with the shear layer drives pressure and thermal oscillations on the cavity face. This work characterized that behaviour at Mach 2, 4 and 6 using Detached Eddy Simulation (DES) in ANSYS Fluent with the k-ω SST model.</p>
       <h3>What was studied</h3>
       <ul>
         <li>Flow unsteadiness and bow-shock pulsation frequency</li>
@@ -263,6 +217,38 @@ const PROJECTS = [
     ],
     links: [
       { label: "AIAA SciTech 2023", href: "https://doi.org/10.2514/6.2023-0997", primary: true }
+    ]
+  },
+  {
+    id: "intake",
+    type: "Avex Technology · internship",
+    title: "Mixed-Compression Supersonic Intake Optimization",
+    short: "Parametric study of ramp, cowl and diffuser angles using pressure recovery and mass-flow coefficient as metrics. Presented at IAES 2024.",
+    cover: "assets/images/intake/mach-contour.png",
+    tags: ["ANSYS Fluent", "Intake design", "Parametric study"],
+    stats: [
+      { b: "2D Planar", s: "configuration" },
+      { b: "IAES 2024", s: "presented" },
+      { b: "3", s: "geometry families" }
+    ],
+    body: `
+      <p>The goal was to design and optimize a 2D planar mixed-compression supersonic intake for a representative flight condition, and to map how the primary geometric parameters influence performance.</p>
+      <p>Ramp, cowl and diffuser angles were swept in a parametric campaign in ANSYS Fluent. Two performance metrics drove the trade study:</p>
+      <ul>
+        <li><b>Pressure recovery</b> — total-pressure ratio at the engine face.</li>
+        <li><b>Mass-flow coefficient</b> — captured mass flow relative to the freestream tube.</li>
+      </ul>
+      <p>The best-performing geometry families were then examined across back-pressure cases to identify the onset of unstart and the stable operating range. The work was presented at IAES 2024.</p>
+    `,
+    media: [
+      { type: "img", src: "assets/images/intake/domain-mesh.png", cap: "Intake computational domain and mesh" },
+      { type: "img", src: "assets/images/intake/geometry.png", cap: "Intake geometry" },
+      { type: "img", src: "assets/images/intake/mach-contour.png", cap: "Mach contour without back pressure" },
+      { type: "img", src: "assets/images/intake/pressure-ratio.png", cap: "Pressure ratio along the inlet" },
+      { type: "img", src: "assets/images/intake/back-pressure-cases.png", cap: "Back-pressure parametric cases" }
+    ],
+    links: [
+      { label: "IAES 2024", href: "#research" }
     ]
   },
   {
@@ -395,16 +381,14 @@ function openProject(p) {
   pmType.textContent  = p.type;
   pmTitle.textContent = p.title;
   pmSub.textContent   = p.short;
-
   pmTags.innerHTML = p.tags.map(t => `<span>${t}</span>`).join("");
-
+  
   pmStats.innerHTML = (p.stats || []).map(s =>
     `<div><b>${s.b}</b><span>${s.s}</span></div>`
   ).join("");
 
   pmBody.innerHTML = p.body || "";
 
-  // media grid — images and videos
   pmMedia.innerHTML = "";
   (p.media || []).forEach(m => {
     const fig = document.createElement("figure");
@@ -415,7 +399,6 @@ function openProject(p) {
       fig.innerHTML = `
         <video src="${m.src}" poster="${m.poster || ""}" muted loop playsinline preload="metadata"></video>
         <figcaption>▶ ${m.cap}</figcaption>`;
-      // play videos on hover / focus
       const v = fig.querySelector("video");
       fig.addEventListener("mouseenter", () => { if (!reduce) v.play().catch(() => {}); });
       fig.addEventListener("mouseleave", () => v.pause());
@@ -426,14 +409,12 @@ function openProject(p) {
         <img src="${m.src}" alt="${m.cap}" loading="lazy" decoding="async">
         <figcaption>${m.cap}</figcaption>`;
     }
-    // click → open the full-screen lightbox
     const open = () => {
       const lb = $("#lb");
       if (!lb) return;
       const im = lb.querySelector("img");
       const pEl = lb.querySelector("p");
       if (m.type === "video") {
-        // swap to a video viewer inside the lightbox
         im.style.display = "none";
         let vEl = lb.querySelector("video");
         if (!vEl) {
@@ -463,7 +444,6 @@ function openProject(p) {
     pmMedia.append(fig);
   });
 
-  // external links
   pmLinks.innerHTML = "";
   (p.links || []).forEach(l => {
     const a = document.createElement("a");
@@ -475,12 +455,7 @@ function openProject(p) {
   });
 
   if (typeof projModal.showModal === "function") projModal.showModal();
-  projModal.scrollTop = 0;
-  pmShellScrollTop();
-}
-
-function pmShellScrollTop() {
-  const shell = projModal && projModal.querySelector(".pm-shell");
+  const shell = projModal.querySelector(".pm-shell");
   if (shell) shell.scrollTop = 0;
 }
 
@@ -550,7 +525,6 @@ function draw(cat) {
       if (!lb) return;
       const im = lb.querySelector("img");
       const pEl = lb.querySelector("p");
-      // ensure any leftover video from the project modal is hidden
       const vEl = lb.querySelector("video");
       if (vEl) { vEl.pause(); vEl.style.display = "none"; }
       if (im) { im.style.display = "block"; im.src = src; im.alt = cap; }
