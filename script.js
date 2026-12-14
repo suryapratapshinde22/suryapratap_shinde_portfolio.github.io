@@ -122,7 +122,7 @@ if (clips) {
   if (player) player.pause();
 }
 
-/* ---------- video visible-only playback ---------- */
+/* ---------- video visible-only playback (hero video no longer present — guard handles it) ---------- */
 const vids = $$("video[data-inview]");
 if (!reduce && "IntersectionObserver" in window && vids.length) {
   const io = new IntersectionObserver(entries => entries.forEach(e =>
