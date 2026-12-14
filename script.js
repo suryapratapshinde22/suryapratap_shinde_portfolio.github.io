@@ -56,38 +56,4 @@ const G = [
 ["intake", "domain-mesh.png", "Intake computational domain and mesh"],
 ["intake", "geometry.png", "Intake geometry"],
 ["intake", "mach-contour.png", "Mach contour without back pressure"],
-["intake", "pressure-ratio.png", "Pressure ratio along the inlet"],
-["intake", "back-pressure-cases.png", "Back-pressure parametric cases"],
-["aeroelastic", "flow-field.png", "Flow field around the wing, Mach number and pressure"],
-["aeroelastic", "mesh.png", "Wing surface mesh"],
-["aeroelastic", "mode-shapes.png", "Wing mode shapes overview"],
-["aeroelastic", "mode-a.png", "Mode 1: First bending mode shape"],
-["aeroelastic", "mode-b.png", "Mode 2: Second bending mode shape"],
-["aeroelastic", "mode-c.png", "Mode 3: First torsion mode shape"],
-["aeroelastic", "lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZair"],
-["aeroelastic", "twist.png", "Twist angle comparison"],
-["aeroelastic", "displacement.png", "Wing displacement comparison"],
-["aeroelastic", "swept-displacement.png", "Wing displacement versus sweep angle"],
-["aeroelastic", "swept-twist.png", "Twist angle versus sweep angle"],
-["aeroelastic", "swept-lift-slope.png", "Lift-curve slope versus sweep angle"]
-];
-const CATS = { all: "All", aeroelastic: "Aeroelasticity", intake: "Supersonic intake", cavity: "Frontal cavity", bullet: "Bullets near a wall" };
-const mas = $("#masonry"), filters = $("#filters"), lb = $("#lb");
-function draw(cat) {
-mas.innerHTML = "";
-G.filter(g => cat === "all" || g[0] === cat).forEach(([c, f, cap]) => {
-const fig = document.createElement("figure"), src = `assets/images/${c}/${f}`;
-fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy" decoding="async"><figcaption>${cap}</figcaption>`;
-fig.addEventListener("click", () => { lb.querySelector("img").src = src; lb.querySelector("img").alt = cap; lb.querySelector("p").textContent = cap; lb.showModal(); });
-mas.append(fig);
-});
-filters.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === cat));
-}
-Object.entries(CATS).forEach(([k, v]) => {
-const b = document.createElement("button");
-b.type = "button"; b.dataset.c = k; b.textContent = v;
-b.addEventListener("click", () => draw(k)); filters.append(b);
-});
-draw("all");
-lb.querySelector("button").addEventListener("click", () => lb.close());
-lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+["intake", "pressure-ratio.png", "Pressure ratio
