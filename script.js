@@ -136,7 +136,6 @@ if (reduce) {
 
 /* =========================================================
    PROJECTS DATA
-   Expanded with data and media references from Seminar PPT/PDF
    ========================================================= */
 const PROJECTS = [
   {
@@ -144,7 +143,7 @@ const PROJECTS = [
     type: "Master's thesis · Technion",
     title: "Impact of Aerodynamic Modeling on Aeroelastic Simulations of Straight and Swept Wings",
     short: "Compared MRM (strip theory), FEMAP (panel method), and EZair (Euler CFD) for static aeroelastic prediction of highly flexible Pazy wings (straight, 10°, and 20° swept).",
-    cover: "assets/images/aeroelastic/pazy-wing.jpg", // NEW IMAGE FROM PPT
+    cover: "assets/images/aeroelastic/pazy-wing.jpg",
     tags: ["Static aeroelasticity", "Pazy Wing Benchmark", "Model fidelity", "EZair CFD"],
     stats: [
       { b: "3", s: "aerodynamic models" },
@@ -194,17 +193,27 @@ const PROJECTS = [
     ],
     body: `
       <p>Frontal cavities in high-speed flight produce highly unsteady flow: a bow shock stands ahead of the cavity, and its interaction with the shear layer drives pressure and thermal oscillations on the cavity face. This work characterized that behaviour at Mach 2, 4 and 6 using Detached Eddy Simulation (DES) in ANSYS Fluent with the k-ω SST model.</p>
+      <h3>Computational setup</h3>
+      <ul>
+        <li><b>Geometry:</b> 2D axisymmetric frontal cavity with a representative length-to-depth ratio.</li>
+        <li><b>Domain and grid:</b> structured multi-block grid clustered near the cavity walls and the bow-shock region to resolve the shear layer and shock-boundary interaction.</li>
+        <li><b>Turbulence model:</b> DES with the k-ω SST underlying RANS model.</li>
+        <li><b>Freestream:</b> Mach 2, 4 and 6 at a fixed altitude/static temperature.</li>
+      </ul>
       <h3>What was studied</h3>
       <ul>
         <li>Flow unsteadiness and bow-shock pulsation frequency</li>
         <li>Pressure oscillations on the cavity face</li>
         <li>Thermal loading and temperature contours</li>
+        <li>Evolution of flow features across time stamps, visualised through Mach contours</li>
         <li>Scaling of oscillation behaviour with freestream Mach number</li>
       </ul>
       <p>The study produced 2D bow-shock contour animations and 3D flow-field animations that are embedded in the simulation reel above. It received the Best Paper Award at ISRAADT 2022 and was published at AIAA SciTech 2023.</p>
     `,
     media: [
       { type: "img", src: "assets/images/cavity/geometry.png", cap: "Frontal cavity geometry" },
+      { type: "img", src: "assets/images/cavity/grid.png", cap: "Computational domain and structured grid for the 2D axisymmetric cavity" },
+      { type: "img", src: "assets/images/cavity/mach-contours-timestamps.png", cap: "Flow features through Mach contours at different time stamps" },
       { type: "img", src: "assets/images/cavity/temp-contour-1.jpeg", cap: "Temperature contour" },
       { type: "img", src: "assets/images/cavity/temp-contour-2.jpeg", cap: "Temperature contour" },
       { type: "img", src: "assets/images/cavity/temp-contour-3.jpeg", cap: "Temperature contour" },
@@ -382,7 +391,7 @@ function openProject(p) {
   pmTitle.textContent = p.title;
   pmSub.textContent   = p.short;
   pmTags.innerHTML = p.tags.map(t => `<span>${t}</span>`).join("");
-  
+
   pmStats.innerHTML = (p.stats || []).map(s =>
     `<div><b>${s.b}</b><span>${s.s}</span></div>`
   ).join("");
@@ -468,21 +477,27 @@ if (projModal) {
    GALLERY (figure masonry + filters + lightbox)
    ========================================================= */
 const G = [
+  // ---- cavity ----
   ["cavity", "geometry.png", "Frontal cavity geometry"],
+  ["cavity", "grid.png", "Computational domain and structured grid for the 2D axisymmetric cavity"],
+  ["cavity", "mach-contours-timestamps.png", "Flow features through Mach contours at different time stamps"],
   ["cavity", "temp-contour-1.jpeg", "Temperature contour"],
   ["cavity", "temp-contour-2.jpeg", "Temperature contour"],
   ["cavity", "temp-contour-3.jpeg", "Temperature contour"],
+  // ---- bullet ----
   ["bullet", "domain.png", "Computational domain and grid near the wall"],
   ["bullet", "mach-contours-hd1.png", "Mach contours at h/D = 1.0, three bullets"],
   ["bullet", "mach-contours-hd3.png", "Mach contours at h/D = 3.0, three bullets"],
   ["bullet", "cp-hd1.png", "Pressure coefficient along the bullet, h/D = 1.0"],
   ["bullet", "cp-hd3.png", "Pressure coefficient along the bullet, h/D = 3.0"],
   ["bullet", "coefficients.png", "Aerodynamic coefficients versus h/D"],
+  // ---- intake ----
   ["intake", "domain-mesh.png", "Intake computational domain and mesh"],
   ["intake", "geometry.png", "Intake geometry"],
   ["intake", "mach-contour.png", "Mach contour without back pressure"],
   ["intake", "pressure-ratio.png", "Pressure ratio along the inlet"],
   ["intake", "back-pressure-cases.png", "Back-pressure parametric cases"],
+  // ---- aeroelastic ----
   ["aeroelastic", "flow-field.png", "Flow field around the wing, Mach number and pressure"],
   ["aeroelastic", "mesh.png", "Wing surface mesh"],
   ["aeroelastic", "mode-shapes.png", "Wing mode shapes overview"],
