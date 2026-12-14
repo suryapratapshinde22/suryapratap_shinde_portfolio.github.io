@@ -29,6 +29,7 @@
   </header>
 
   <main>
+    <!-- ============ HERO ============ -->
     <section class="hero wrap">
       <div class="hero-copy">
         <p class="kicker">Aerospace engineer in Pune, India</p>
@@ -38,11 +39,11 @@
           <a href="#reel" class="btn primary">Watch the simulations</a>
           <a href="assets/documents/Suryapratap_Resume_Job.pdf" class="btn" download>Download resume</a>
         </div>
-        <div class="stats">
-          <div><b>2 years</b><span>of aeroelasticity research at the Technion</span></div>
-          <div><b>4</b><span>internship and research organisations</span></div>
-          <div><b>3rd</b><span>in Aerospace Engineering, MIT ADT 2019 to 2023</span></div>
-          <div><b>86.7</b><span>M.Sc. coursework GPA, out of 100</span></div>
+        <div class="stats" id="stats">
+          <div><b data-count="2" data-suffix=" yrs">2 yrs</b><span>of aeroelasticity research at the Technion</span></div>
+          <div><b data-count="4">4</b><span>internship and research organisations</span></div>
+          <div><b data-count="3" data-suffix="rd">3rd</b><span>in Aerospace Engineering, MIT ADT 2019 to 2023</span></div>
+          <div><b data-count="86.7" data-decimals="1">86.7</b><span>M.Sc. coursework GPA, out of 100</span></div>
         </div>
       </div>
       <figure class="hero-media">
@@ -53,9 +54,10 @@
       </figure>
     </section>
 
+    <!-- ============ ABOUT ============ -->
     <section class="about wrap">
       <div>
-        <!-- Portrait / visual goes here. Leave empty on purpose if no photo is used. -->
+        <!-- Portrait / visual goes here. -->
       </div>
       <div>
         <h2>Curiosity backed by computation.</h2>
@@ -65,6 +67,7 @@
       </div>
     </section>
 
+    <!-- ============ SIMULATION REEL ============ -->
     <section id="reel" class="tint">
       <div class="wrap">
         <h2>Simulations in motion</h2>
@@ -79,85 +82,24 @@
       </div>
     </section>
 
+    <!-- ============ PROJECTS ============ -->
     <section id="projects" class="wrap">
       <h2>Projects and investigations</h2>
-      <p class="sub">Academic and research work. Descriptions follow my CV.</p>
-
-      <article class="proj">
-        <div class="pm"><img src="assets/images/aeroelastic/flow-field.png" alt="Aeroelastic wing simulation"></div>
-        <div>
-          <p class="type">Master's thesis, Technion</p>
-          <h3>Impact of Aerodynamic Modeling on Aeroelastic Simulations of Straight and Swept Wings</h3>
-          <p>Compared the Modal Rotation Method (MRM), the FEMAP and Nastran panel method, and EZair Euler CFD in aeroelastic simulations of straight and swept wings. Advised by Prof. Daniella Raveh.</p>
-          <div class="tags"><span>Static aeroelasticity</span><span>Model fidelity</span><span>MATLAB</span></div>
-        </div>
-      </article>
-
-      <article class="proj">
-        <div class="pm"><img src="assets/images/intake/mach-contour.png" alt="Supersonic intake simulation"></div>
-        <div>
-          <p class="type">Avex Technology, internship</p>
-          <h3>Mixed-Compression Supersonic Intake Optimization</h3>
-          <p>Parametric analysis varying ramp, cowl and diffuser angles, using pressure recovery and mass-flow coefficient as performance metrics. Presented at IAES 2024.</p>
-          <div class="tags"><span>ANSYS Fluent</span><span>Intake design</span></div>
-        </div>
-      </article>
-
-      <article class="proj">
-        <div class="pm"><img src="assets/images/cavity/temp-contour-1.jpeg" alt="Frontal cavity simulation"></div>
-        <div>
-          <p class="type">MIT ADT and SETU research</p>
-          <h3>Detached Eddy Simulation of Flow over a Frontal Cavity</h3>
-          <p>2D axisymmetric frontal-cavity flows at Mach 2, 4 and 6: flow unsteadiness, bow-shock pulsation, pressure oscillations and thermal loading. Best Paper Award at ISRAADT 2022.</p>
-          <div class="tags"><span>DES</span><span>k-ω SST</span><span>ANSYS Fluent</span></div>
-        </div>
-      </article>
-
-      <article class="proj">
-        <div class="pm"><img src="assets/images/bullet/mach-contours-hd1.png" alt="Bullet near wall simulation"></div>
-        <div>
-          <p class="type">MIT ADT research, FME Transactions 2023</p>
-          <h3>Bullets at Mach 2.0 Close to a Wall</h3>
-          <p>Compared the NATO 5.56 mm, APM2 7.62 mm and AK-47 7.82 mm bullets at Mach 2.0 across wall-distance ratios (h/D) from 0.5 to 3.0, using a structured grid and the k-ε model.</p>
-          <div class="tags"><span>Supersonic flow</span><span>Wall proximity</span><span>ANSYS Fluent</span></div>
-        </div>
-      </article>
-
-      <article class="proj">
-        <div class="pm"><img src="assets/images/delta-wing/delta-wing.png" alt="Double-delta wing simulation"></div>
-        <div>
-          <p class="type">BIT Mesra, internship</p>
-          <h3>2D Double-Delta Wing CFD Analysis</h3>
-          <p>Led a seven-member team studying a double-delta wing at subsonic speeds, with solver validation, grid-convergence studies and a technical report.</p>
-          <div class="tags"><span>Structured mesh</span><span>Grid convergence</span></div>
-        </div>
-      </article>
-
-      <article class="proj">
-        <div class="pm"><img src="assets/images/ram-combustor/ram-combustor.png" alt="Ram-combustor outlet flow"></div>
-        <div>
-          <p class="type">HEMRL Pune, internship</p>
-          <h3>Supersonic Intake and Ram-Combustor Outlet Flow</h3>
-          <p>Simulated intake and ram-combustor outlet flows for propulsion, assessing how freestream Mach number affects inlet performance and flow stability.</p>
-          <div class="tags"><span>Propulsion</span><span>ANSYS Fluent</span></div>
-        </div>
-      </article>
+      <p class="sub">Academic and research work. Click any project to explore the details, figures and videos.</p>
+      <div class="proj-grid" id="proj-grid"></div>
     </section>
 
+    <!-- ============ GALLERY ============ -->
     <section id="gallery" class="tint">
       <div class="wrap">
         <h2>Figure gallery</h2>
         <p class="sub">Contours, meshes and result plots. Click any figure to enlarge.</p>
         <div class="chips" id="filters"></div>
         <div class="masonry" id="masonry"></div>
-        <dialog id="lb">
-          <button>Close</button>
-          <img src="" alt="">
-          <p></p>
-        </dialog>
       </div>
     </section>
 
+    <!-- ============ TOOLS ============ -->
     <section class="wrap">
       <h2>Technical toolkit</h2>
       <div class="tools">
@@ -184,6 +126,7 @@
       </div>
     </section>
 
+    <!-- ============ RESEARCH ============ -->
     <section id="research" class="dark">
       <div class="wrap">
         <h2>Research and recognition</h2>
@@ -245,6 +188,7 @@
       </div>
     </section>
 
+    <!-- ============ EXPERIENCE ============ -->
     <section id="experience" class="wrap">
       <h2>Experience</h2>
       <div class="timeline">
@@ -293,6 +237,7 @@
       </div>
     </section>
 
+    <!-- ============ CONTACT ============ -->
     <section id="contact" class="contact">
       <div class="wrap">
         <h2>Have a research question or an engineering challenge?</h2>
@@ -312,6 +257,30 @@
       <a href="#top">Back to top</a>
     </div>
   </footer>
+
+  <!-- ============ PROJECT DETAIL MODAL ============ -->
+  <dialog id="proj-modal" aria-labelledby="pm-title">
+    <div class="pm-shell">
+      <button class="pm-close" id="pm-close" aria-label="Close project">✕</button>
+      <div class="pm-header">
+        <p class="pm-type" id="pm-type"></p>
+        <h2 id="pm-title"></h2>
+        <p class="pm-sub" id="pm-sub"></p>
+        <div class="tags" id="pm-tags"></div>
+      </div>
+      <div class="pm-stats" id="pm-stats"></div>
+      <div class="pm-body" id="pm-body"></div>
+      <div class="pm-media" id="pm-media"></div>
+      <div class="pm-links" id="pm-links"></div>
+    </div>
+  </dialog>
+
+  <!-- ============ FIGURE LIGHTBOX ============ -->
+  <dialog id="lb">
+    <button>Close</button>
+    <img src="" alt="">
+    <p></p>
+  </dialog>
 
   <script src="script.js"></script>
 </body>
