@@ -4,38 +4,36 @@ const W = (f, c) => ["aeroelastic", f, c]; // helper for aeroelastic figures
 
 /* ---- figures: [project, file, caption] ---- */
 const G = [
+  W("ezair-mode-shapes.png", "First six mode shapes from EZair"),
   W("mode-1.png", "Mode 1: 1st out-of-plane bending"),
   W("mode-2.png", "Mode 2: 2nd out-of-plane bending"),
   W("mode-3.png", "Mode 3: 1st torsion"),
   W("mode-4.png", "Mode 4: 3rd out-of-plane bending"),
   W("mode-5.png", "Mode 5: 1st in-plane bending"),
   W("mode-6.png", "Mode 6: bending and torsion"),
-  W("models-table.png", "The three aerodynamic models compared: strip theory (MRM), panel method (FEMAP), Euler CFD (EZair)"),
-  W("ezair-setup.png", "EZair static aeroelastic coupling setup"),
-  W("ezair-procedure.png", "EZair coupled aeroelastic solution procedure"),
-  W("sweep-twisting-moment.png", "Impact of sweep: twisting moment, α = 1°, V = 40 m/s"),
-  W("sweep-cl.png", "Impact of sweep: lift coefficient distribution, α = 1°, V = 40 m/s"),
-  W("sweep-lift-slope.png", "Impact of sweep: lift-curve slope, α = 1°, V = 40 m/s"),
-  W("sweep-displacement.png", "Impact of sweep: wing displacement, α = 1°, V = 40 m/s"),
-  W("sweep-twist.png", "Impact of sweep: twist angle, α = 1°, V = 40 m/s"),
-  W("convergence-modes.png", "EZair convergence history of the modal decomposition, first 6 modes"),
-  W("convergence-cl-cd.png", "EZair convergence history of lift and drag coefficients"),
-  W("rigid-liftslope-0.png", "Rigid case, FEMAP vs MRM vs EZair: lift-curve slope, straight wing"),
-  W("rigid-liftslope-20.png", "Rigid case, FEMAP vs MRM vs EZair: lift-curve slope, 20° sweep"),
-  W("rigid-cl-0.png", "Rigid case, FEMAP vs MRM vs EZair: lift coefficient, straight wing"),
-  W("rigid-cl-20.png", "Rigid case, FEMAP vs MRM vs EZair: lift coefficient, 20° sweep"),
-  W("elastic-liftslope-0.png", "Elastic case, FEMAP vs MRM vs EZair: lift-curve slope, straight wing"),
-  W("elastic-liftslope-20.png", "Elastic case, FEMAP vs MRM vs EZair: lift-curve slope, 20° sweep"),
-  W("elastic-cl-0.png", "Elastic case, FEMAP vs MRM vs EZair: lift coefficient, straight wing"),
-  W("elastic-cl-20.png", "Elastic case, FEMAP vs MRM vs EZair: lift coefficient, 20° sweep"),
-  W("elastic-moment-0.png", "Elastic case, FEMAP vs MRM vs EZair: twisting moment, straight wing"),
-  W("elastic-moment-20.png", "Elastic case, FEMAP vs MRM vs EZair: twisting moment, 20° sweep"),
+  W("pazy-wing.jpg", "Pazy wing benchmark"),
+  W("swept-models.jpg", "Swept wing models (0°, 10°, 20°)"),
+  W("strip-theory.png", "MRM strip-theory representation of the wing"),
+  W("mrm-method.png", "Segmentation and reference lines in the Modal Rotation Method"),
+  W("femap-mesh.png", "FEMAP panel-method mesh"),
+  W("ezair-flow.png", "EZair CFD flow visualisation"),
+  W("ezair-coupling.png", "EZair structural and aerodynamic grid coupling"),
+  W("flow-field.png", "Flow field around the wing, Mach number and pressure"),
+  W("mesh.png", "Wing surface mesh"),
+  W("lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZair"),
+  W("twist.png", "Twist angle comparison"),
+  W("displacement.png", "Wing displacement comparison"),
+  W("swept-displacement.png", "Wing displacement versus sweep angle"),
+  W("swept-twist.png", "Twist angle versus sweep angle"),
+  W("swept-lift-slope.png", "Lift-curve slope versus sweep angle"),
   ["intake", "domain-mesh.png", "Intake computational domain and mesh"],
   ["intake", "geometry.png", "Intake geometry"],
   ["intake", "mach-contour.png", "Mach contour without back pressure"],
   ["intake", "pressure-ratio.png", "Pressure ratio along the inlet"],
   ["intake", "back-pressure-cases.png", "Back-pressure parametric cases"],
   ["cavity", "geometry.png", "Frontal cavity geometry"],
+  ["cavity", "grid.png", "Computational domain and grid for the 2D axisymmetric cavity"],
+  ["cavity", "mach-contours-timestamps.png", "Mach contours at different time stamps"],
   ["cavity", "temp-contour-1.jpeg", "Temperature contour"],
   ["cavity", "temp-contour-2.jpeg", "Temperature contour"],
   ["cavity", "temp-contour-3.jpeg", "Temperature contour"],
@@ -44,9 +42,11 @@ const G = [
   ["bullet", "mach-contours-hd3.png", "Mach contours at h/D = 3.0, three bullets"],
   ["bullet", "cp-hd1.png", "Pressure coefficient along the bullet, h/D = 1.0"],
   ["bullet", "cp-hd3.png", "Pressure coefficient along the bullet, h/D = 3.0"],
-  ["bullet", "coefficients.png", "Aerodynamic coefficients versus h/D"]
+  ["bullet", "coefficients.png", "Aerodynamic coefficients versus h/D"],
+  ["delta-wing", "delta-wing.png", "Double-delta wing"],
+  ["ram-combustor", "ram-combustor.png", "Supersonic intake and ram-combustor flow"]
 ];
-const CATS = { all: "All", aeroelastic: "Aeroelasticity", intake: "Supersonic intake", cavity: "Frontal cavity", bullet: "Bullets near a wall" };
+const CATS = { all: "All", aeroelastic: "Aeroelasticity", intake: "Supersonic intake", cavity: "Frontal cavity", bullet: "Bullets near a wall", "delta-wing": "Double-delta wing", "ram-combustor": "Ram-combustor" };
 
 /* ---- videos ---- */
 const VIDS = [
@@ -76,7 +76,7 @@ const PROJECTS = [
       <li>For swept wings, a spanwise-varying lift-curve slope improves the prediction by capturing sweep-induced 3D effects.</li>
       <li>FEMAP gives the highest load only for the straight wing. In the other cases EZair predicts the highest load and the strongest aeroelastic response.</li>
       <li>Higher-fidelity aerodynamics becomes increasingly necessary for swept flexible wings.</li></ul>`,
-    links: [["Technion poster", "assets/documents/Poster_Day.pdf"], ["IACAS 2026", "https://iacas.technion.ac.il/"]]
+    links: [["Technion poster", "assets/documents/Poster%20Day.pdf"], ["IACAS 2026", "https://iacas.technion.ac.il/"]]
   },
   {
     cat: "cavity", n: "02", type: "MIT ADT and SETU research", year: "2021 to 2023", cover: IMG + "cavity/temp-contour-1.jpeg", videos: true,
@@ -116,14 +116,14 @@ const PROJECTS = [
     links: [["FME Transactions paper", "https://doi.org/10.5937/fme2301081S"]]
   },
   {
-    cat: "delta", n: "05", type: "BIT Mesra internship", year: "2022",
+    cat: "delta-wing", n: "05", type: "BIT Mesra internship", year: "2022", cover: IMG + "delta-wing/delta-wing.png",
     title: "2D Double-Delta Wing CFD Analysis",
     short: "Led a seven-member team through solver validation and grid-convergence studies at subsonic speed.",
     tags: ["ANSYS Fluent", "Structured mesh", "Grid convergence"], stats: [["7", "team members"], ["Subsonic", "regime"], ["2D", "configuration"]],
     body: `<p>A double-delta wing was studied at subsonic speeds with ANSYS Fluent on structured meshes. As team lead I coordinated the CFD workflow, ran solver validation and grid-convergence studies, and documented findings and design recommendations in a technical report.</p>`, links: []
   },
   {
-    cat: "ram", n: "06", type: "HEMRL Pune internship", year: "2022 to 2023",
+    cat: "ram-combustor", n: "06", type: "HEMRL Pune internship", year: "2022 to 2023", cover: IMG + "ram-combustor/ram-combustor.png",
     title: "Supersonic Intake and Ram-Combustor Outlet Flow",
     short: "How freestream Mach number shapes inlet performance and flow stability.",
     tags: ["ANSYS Fluent", "Propulsion"], stats: [["Intake", "and combustor"], ["ANSYS Fluent", "solver"], ["HEMRL", "Pune"]],
@@ -142,7 +142,7 @@ const PUBS = [
   ["Conference", "2022", "Unsteady Flow Simulation over a Frontal Cavity Using DES at Different Freestream Mach Numbers", "RDME Conference, Pune. Best Presentation Award", ""]
 ];
 const POSTERS = [
-  ["2026", "Static Aeroelastic Response of the Pazy Wing: Impact of Aerodynamic Model Fidelity", "Aerospace Faculty Research Day, Technion, Haifa, May 2026", "assets/documents/technion-poster.jpg", "assets/documents/Poster_Day.pdf"],
+  ["2026", "Static Aeroelastic Response of the Pazy Wing: Impact of Aerodynamic Model Fidelity", "Aerospace Faculty Research Day, Technion, Haifa, May 2026", null, "assets/documents/Poster%20Day.pdf"],
   ["2024", "Designing and Optimization of a 2D Planar Mixed-Compression Supersonic Intake", "IAES 2024, Thiruvananthapuram, April 2024"],
   ["2022", "CFD Analysis on Mach Number Effect in the Flow Oscillations over a Frontal Cavity", "Azadi Ka Amrit Mahotsav, MIT ADT University, Pune, July 2022"]
 ];

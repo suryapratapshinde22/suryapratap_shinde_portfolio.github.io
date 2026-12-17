@@ -190,4 +190,4 @@ draw("all");
 
 /* ---------- research ---------- */
 $("#pubs").innerHTML = PUBS.map(([k, y, t, v, l]) => `<div class="item"><time>${y}</time><div><b>${t}</b><p>${k}. ${v}</p>${l ? `<a href="${l}" target="_blank" rel="noopener">View ↗</a>` : ""}</div></div>`).join("");
-$("#posters").innerHTML = POSTERS.map(([y, t, v, img, pdf]) => `<div class="item"><time>${y}</time><div><b>${t}</b><p>${v}</p>${pdf ? `<a href="${pdf}" target="_blank" rel="noopener"><img src="${img}" alt="Technion poster preview" loading="lazy"></a><a href="${pdf}" target="_blank" rel="noopener">Open poster ↗</a>` : ""}</div></div>`).join("");
+$("#posters").innerHTML = POSTERS.map(([y, t, v, img, pdf]) => `<div class="item"><time>${y}</time><div><b>${t}</b><p>${v}</p>${img ? `<a href="${pdf}" target="_blank" rel="noopener"><img src="${img}" alt="Poster preview" loading="lazy"></a>` : ""}${pdf ? `<a href="${pdf}" target="_blank" rel="noopener">Open poster ↗</a>` : ""}</div></div>`).join("");
