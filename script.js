@@ -42,16 +42,11 @@ function onScroll() {
   const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
   $("#bar").style.width = p * 100 + "%";
   mach = 0.3 + p * 5.7;
-  $("#mk").style.bottom = (p * 100) + "%";
-  $("#mval").textContent = mach.toFixed(1);
 }
 addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-const CH = ["Hello", "Simulations", "Work", "Figures", "Research", "Path", "Contact"];
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
-  const ch = e.target.dataset.ch, i = CH.indexOf(ch) + 1;
-  $("#cn").textContent = String(i).padStart(2, "0"); $("#ct").textContent = ch;
   $$("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
 }), { rootMargin: "-45% 0px -50% 0px" });
 $$("[data-ch]").forEach(s => io.observe(s));
@@ -67,17 +62,17 @@ $$(".rv").forEach(e => rvIO.observe(e));
   function init() {
     d = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
     P = Array.from({ length: Math.min(850, Math.floor(innerWidth * innerHeight / 2000)) }, () => { const p = {}; spawn(p, true); return p; });
-    M.x = M.tx = W / 2; M.y = M.ty = H / 2; c.fillStyle = "#05070e"; c.fillRect(0, 0, W, H);
+    M.x = M.tx = W / 2; M.y = M.ty = H / 2; c.fillStyle = "#eaeff9"; c.fillRect(0, 0, W, H);
   }
   init(); addEventListener("resize", init);
   addEventListener("pointermove", e => { M.tx = e.clientX * d; M.ty = e.clientY * d; M.last = performance.now(); });
-  const jet = v => `hsla(${240 - 240 * Math.min(1, Math.max(0, v))},95%,58%,.7)`;
+  const jet = v => `hsla(${240 - 240 * Math.min(1, Math.max(0, v))},90%,48%,.65)`;
   (function frame(now) {
     requestAnimationFrame(frame); if (document.hidden) return;
     t += .008;
     if (now - M.last > 2500) { M.tx = W * (.55 + .3 * Math.sin(t * .7)); M.ty = H * (.5 + .25 * Math.sin(t * 1.3)); }
     M.x += (M.tx - M.x) * .08; M.y += (M.ty - M.y) * .08;
-    c.fillStyle = "rgba(5,7,14,.14)"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "rgba(234,239,249,.14)"; c.fillRect(0, 0, W, H);
     const R = 64 * d, s = (1.2 + mach * .75) * d; c.lineWidth = d;
     for (const p of P) {
       let vx = s, vy = Math.sin(p.x * .003 / d + t + p.y * .002 / d) * .3 * s;
