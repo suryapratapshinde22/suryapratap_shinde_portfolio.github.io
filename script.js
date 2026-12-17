@@ -120,6 +120,9 @@ function mkVideo(f, cls) {
 $$(".window video").forEach(auto);
 addEventListener("pointerdown", () => $$("video").forEach(v => { if (v.paused && v.getBoundingClientRect().top < innerHeight && !v.closest("dialog:not([open])")) v.play().catch(() => {}); }), { once: true });
 
+/* ---------- tall images stay compact ---------- */
+window.tallCheck = im => im.closest("figure").classList.toggle("tall", im.naturalHeight > im.naturalWidth * 1.05);
+
 /* ---------- dialogs ---------- */
 const pm = $("#pm"), lb = $("#lb");
 [pm, lb].forEach(dl => {
@@ -164,7 +167,7 @@ function openProject(p) {
   });
   G.filter(g => g[0] === p.cat).forEach(([c, f, cap]) => {
     const fig = document.createElement("figure"), src = `${IMG}${c}/${f}`;
-    fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption>`; fig.onclick = () => openLB(src, cap); m.append(fig);
+    fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy" onload="tallCheck(this)"><figcaption>${cap}</figcaption>`; fig.onclick = () => openLB(src, cap); m.append(fig);
   });
   $("#pm-l").innerHTML = p.links.map((l, i) => `<a class="btn ${i ? "" : "solid"}" href="${l[1]}" ${l[1].startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${l[0]} ↗</a>`).join("");
   pm.showModal(); pm.querySelector(".pm-in").scrollTop = 0;
@@ -175,7 +178,7 @@ function draw(cat) {
   const m = $("#masonry"); m.innerHTML = "";
   G.filter(g => cat === "all" || g[0] === cat).forEach(([c, f, cap]) => {
     const fig = document.createElement("figure"), src = `${IMG}${c}/${f}`; fig.tabIndex = 0;
-    fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy" decoding="async"><figcaption>${cap}</figcaption>`;
+    fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy" decoding="async" onload="tallCheck(this)"><figcaption>${cap}</figcaption>`;
     fig.onclick = () => openLB(src, cap); fig.onkeydown = e => { if (e.key === "Enter") openLB(src, cap); }; m.append(fig);
   });
   $$("#filters button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === cat));

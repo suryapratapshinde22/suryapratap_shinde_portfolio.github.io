@@ -4,7 +4,7 @@ const W = (f, c) => ["aeroelastic", f, c]; // helper for aeroelastic figures
 
 /* ---- figures: [project, file, caption] ---- */
 const G = [
-  W("ezair-mode-shapes.png", "First six mode shapes from EZair"),
+  W("ezair-mode-shapes.png", "First six mode shapes from EZAir"),
   W("mode-1.png", "Mode 1: 1st out-of-plane bending"),
   W("mode-2.png", "Mode 2: 2nd out-of-plane bending"),
   W("mode-3.png", "Mode 3: 1st torsion"),
@@ -16,11 +16,10 @@ const G = [
   W("strip-theory.png", "MRM strip-theory representation of the wing"),
   W("mrm-method.png", "Segmentation and reference lines in the Modal Rotation Method"),
   W("femap-mesh.png", "FEMAP panel-method mesh"),
-  W("ezair-flow.png", "EZair CFD flow visualisation"),
-  W("ezair-coupling.png", "EZair structural and aerodynamic grid coupling"),
+  W("ezair-flow.png", "EZAir CFD flow visualisation"),
+  W("ezair-coupling.png", "EZAir structural and aerodynamic grid coupling"),
   W("flow-field.png", "Flow field around the wing, Mach number and pressure"),
-  W("mesh.png", "Wing surface mesh"),
-  W("lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZair"),
+  W("lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZAir"),
   W("twist.png", "Twist angle comparison"),
   W("displacement.png", "Wing displacement comparison"),
   W("swept-displacement.png", "Wing displacement versus sweep angle"),
@@ -58,23 +57,23 @@ const vcap = (m, d) => d === "2D" ? `Bow shock contours (2D simulation), ${m}` :
 /* ---- projects ---- */
 const PROJECTS = [
   {
-    cat: "aeroelastic", n: "01", type: "Master's thesis, Technion", year: "2024 to 2026", cover: IMG + "aeroelastic/mode-1.png",
+    cat: "aeroelastic", n: "01", type: "Master's thesis, Technion", year: "2023 to 2026", cover: IMG + "aeroelastic/mode-1.png",
     title: "Impact of Aerodynamic Modeling on Aeroelastic Simulations of Straight and Swept Wings",
     short: "Three aerodynamic models, one linear structure, straight and swept Pazy wings: when is low-order aerodynamics enough?",
-    tags: ["Static aeroelasticity", "Pazy wing", "FEMAP and Nastran", "EZair CFD", "MATLAB"],
+    tags: ["Static aeroelasticity", "Pazy wing", "FEMAP and Nastran", "EZAir CFD", "MATLAB"],
     stats: [["3", "aerodynamic models"], ["0°, 10°, 20°", "sweep angles"], ["6", "structural modes"]],
     body: `<p>Very flexible wings deform so much that classical linear aeroelastic assumptions break down. The Pazy wing is a benchmark for this regime. Earlier work mostly varied the structural model; this thesis keeps the structure linear and changes only the aerodynamics, so the effect of aerodynamic fidelity is isolated. Advised by Prof. Daniella Raveh.</p>
       <h3>The three models</h3>
       <ul><li><b>MRM, strip theory.</b> Lowest fidelity. A nonlinear structural method that rebuilds the deformed shape from linear modal data and is very fast.</li>
       <li><b>FEMAP, panel method.</b> Intermediate fidelity. Linear potential flow on a flat panel surface, with loads updated as the wing deforms. The chosen mesh has 10 chordwise and 60 spanwise divisions after a mesh-sensitivity study.</li>
-      <li><b>EZair, Euler CFD.</b> Highest fidelity. An implicit finite-volume Euler solver on a grid that follows the deformed wing, coupled to the structure through splines using the first six modes.</li></ul>
+      <li><b>EZAir, Euler CFD.</b> Highest fidelity. An implicit finite-volume Euler solver on a grid that follows the deformed wing, coupled to the structure through splines using the first six modes.</li></ul>
       <h3>Structural modes</h3>
       <p>Mode 1 is 1st out-of-plane bending, mode 2 is 2nd out-of-plane bending, mode 3 is 1st torsion, mode 4 is 3rd out-of-plane bending, mode 5 is 1st in-plane bending, and mode 6 is a combined bending and torsion mode.</p>
       <h3>What the results show</h3>
       <ul><li>All three models agree well on the main static aeroelastic trends.</li>
       <li>MRM is an efficient reduced-order method, and a rigid-wing lift-curve slope is adequate mainly for the straight wing.</li>
       <li>For swept wings, a spanwise-varying lift-curve slope improves the prediction by capturing sweep-induced 3D effects.</li>
-      <li>FEMAP gives the highest load only for the straight wing. In the other cases EZair predicts the highest load and the strongest aeroelastic response.</li>
+      <li>FEMAP gives the highest load only for the straight wing. In the other cases EZAir predicts the highest load and the strongest aeroelastic response.</li>
       <li>Higher-fidelity aerodynamics becomes increasingly necessary for swept flexible wings.</li></ul>`,
     links: [["Technion poster", "assets/documents/Poster%20Day.pdf"], ["IACAS 2026", "https://iacas.technion.ac.il/"]]
   },
