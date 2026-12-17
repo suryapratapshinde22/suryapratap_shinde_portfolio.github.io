@@ -1,616 +1,193 @@
-/* =========================================================
-   Suryapratap Shinde — portfolio interactions
-   ========================================================= */
-
-const $  = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const touch = matchMedia("(hover: none)").matches;
+let mach = 0.3;
+$("#year").textContent = new Date().getFullYear();
 
-/* ---------- footer year ---------- */
-const yearEl = $("#year");
-if (yearEl) yearEl.textContent = new Date().getFullYear();
+/* ---------- loader ---------- */
+(function () {
+  const pct = $("#pct"), t0 = performance.now(), dur = reduce ? 1 : 1100;
+  (function tick(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    pct.textContent = Math.round(p * 100);
+    if (p < 1) return requestAnimationFrame(tick);
+    $("#loader").classList.add("done"); document.body.classList.add("ready");
+    $$("h1 i").forEach(e => { e.style.transform = "none"; e.style.opacity = 1; });
+  })(t0);
+})();
 
-/* ---------- mobile menu ---------- */
-const menu = $(".menu");
-const nav  = $("nav");
-if (menu && nav) {
-  menu.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menu.setAttribute("aria-expanded", String(open));
-  });
-  nav.addEventListener("click", e => {
-    if (e.target.tagName === "A") {
-      nav.classList.remove("open");
-      menu.setAttribute("aria-expanded", "false");
+/* ---------- headline word reveal ---------- */
+$$("[data-split]").forEach(h => {
+  let k = 0;
+  [...h.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const f = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(w => {
+        if (!w.trim()) return f.append(" ");
+        const o = document.createElement("span"), s = document.createElement("span");
+        o.className = "w"; s.textContent = w; s.style.transitionDelay = (k++ * 90) + "ms"; o.append(s); f.append(o);
+      });
+      n.replaceWith(f);
+    } else if (n.tagName === "I") {
+      n.style.cssText = "opacity:0;transform:translateY(40%);transition:opacity 1s .45s,transform 1s .45s cubic-bezier(.2,.8,.2,1)";
     }
   });
-}
+});
 
-/* ---------- scroll progress bar ---------- */
-const bar = $("#bar");
-if (bar) {
-  const updateBar = () => {
-    const h = document.documentElement;
-    const max = h.scrollHeight - h.clientHeight;
-    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
-  };
-  addEventListener("scroll", updateBar, { passive: true });
-  addEventListener("resize", updateBar, { passive: true });
-  updateBar();
+/* ---------- menu, scroll bar, Mach HUD ---------- */
+const menu = $(".menu"), nav = $("nav");
+menu.onclick = () => menu.setAttribute("aria-expanded", nav.classList.toggle("open"));
+nav.onclick = e => { if (e.target.tagName === "A") { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); } };
+function onScroll() {
+  const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  $("#bar").style.width = p * 100 + "%";
+  mach = 0.3 + p * 5.7;
+  $("#mk").style.bottom = (p * 100) + "%";
+  $("#mval").textContent = mach.toFixed(1);
 }
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-/* ---------- active nav link on scroll ---------- */
-const navLinks = $$("nav a[href^='#']");
-const navSections = [...navLinks].map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-if (navSections.length && "IntersectionObserver" in window) {
-  const navIO = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        const id = "#" + e.target.id;
-        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === id));
+const CH = ["Hello", "Simulations", "Work", "Figures", "Research", "Path", "Contact"];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const ch = e.target.dataset.ch, i = CH.indexOf(ch) + 1;
+  $("#cn").textContent = String(i).padStart(2, "0"); $("#ct").textContent = ch;
+  $$("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "-45% 0px -50% 0px" });
+$$("[data-ch]").forEach(s => io.observe(s));
+const rvIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rvIO.unobserve(e.target); } }), { threshold: .15 });
+$$(".rv").forEach(e => rvIO.observe(e));
+
+/* ---------- flow field canvas: the cursor is the body in the stream ---------- */
+(function () {
+  const cv = $("#flow"); if (reduce) return;
+  const c = cv.getContext("2d"), M = { x: 0, y: 0, tx: 0, ty: 0, last: 0 };
+  let W, H, d, P = [], t = 0;
+  const spawn = (p, fresh) => { p.x = fresh ? Math.random() * W : -5; p.y = Math.random() * H; p.px = p.x; p.py = p.y; };
+  function init() {
+    d = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+    P = Array.from({ length: Math.min(850, Math.floor(innerWidth * innerHeight / 2000)) }, () => { const p = {}; spawn(p, true); return p; });
+    M.x = M.tx = W / 2; M.y = M.ty = H / 2; c.fillStyle = "#05070e"; c.fillRect(0, 0, W, H);
+  }
+  init(); addEventListener("resize", init);
+  addEventListener("pointermove", e => { M.tx = e.clientX * d; M.ty = e.clientY * d; M.last = performance.now(); });
+  const jet = v => `hsla(${240 - 240 * Math.min(1, Math.max(0, v))},95%,58%,.7)`;
+  (function frame(now) {
+    requestAnimationFrame(frame); if (document.hidden) return;
+    t += .008;
+    if (now - M.last > 2500) { M.tx = W * (.55 + .3 * Math.sin(t * .7)); M.ty = H * (.5 + .25 * Math.sin(t * 1.3)); }
+    M.x += (M.tx - M.x) * .08; M.y += (M.ty - M.y) * .08;
+    c.fillStyle = "rgba(5,7,14,.14)"; c.fillRect(0, 0, W, H);
+    const R = 64 * d, s = (1.2 + mach * .75) * d; c.lineWidth = d;
+    for (const p of P) {
+      let vx = s, vy = Math.sin(p.x * .003 / d + t + p.y * .002 / d) * .3 * s;
+      const dx = p.x - M.x, dy = p.y - M.y, r2 = dx * dx + dy * dy;
+      if (r2 < R * R * 16) {
+        const r = Math.sqrt(r2) + 1, k = R * R / (r2 + 1);
+        vy += dy / r * k * s * 1.5; vx *= Math.max(.2, 1 - k * .6); vx += Math.abs(dy) / r * k * s * .8;
+        if (r < R * .8) { spawn(p); continue; }
       }
-    });
-  }, { rootMargin: "-45% 0px -50% 0px" });
-  navSections.forEach(s => navIO.observe(s));
+      p.px = p.x; p.py = p.y; p.x += vx; p.y += vy;
+      c.strokeStyle = jet((Math.hypot(vx, vy) / s - 1) * 1.2 + .15);
+      c.beginPath(); c.moveTo(p.px, p.py); c.lineTo(p.x, p.y); c.stroke();
+      if (p.x > W || p.y < 0 || p.y > H) spawn(p);
+    }
+  })(0);
+})();
+
+/* ---------- cursor, hover preview, magnetic buttons, hero tilt ---------- */
+const cur = $("#cursor"), peek = $("#peek"), pimg = peek.querySelector("img");
+const mp = { x: 0, y: 0, cx: 0, cy: 0, px: 0, py: 0 };
+if (!touch) {
+  addEventListener("pointermove", e => { mp.x = e.clientX; mp.y = e.clientY; cur.style.opacity = 1; });
+  document.addEventListener("mouseover", e => cur.classList.toggle("big", !!e.target.closest("a,button,figure,.row")));
+  (function loop() {
+    mp.cx += (mp.x - mp.cx) * .22; mp.cy += (mp.y - mp.cy) * .22; mp.px += (mp.x - mp.px) * .12; mp.py += (mp.y - mp.py) * .12;
+    cur.style.transform = `translate(${mp.cx}px,${mp.cy}px)`;
+    peek.style.left = (mp.px + 30) + "px"; peek.style.top = (mp.py - 120) + "px";
+    requestAnimationFrame(loop);
+  })();
+  $$(".mag").forEach(b => {
+    b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+    b.addEventListener("pointerleave", () => b.style.transform = "");
+  });
+  if (!reduce) addEventListener("pointermove", e => {
+    const w = $("#tilt").style; w.setProperty("--ry", ((e.clientX / innerWidth - .5) * 8) + "deg"); w.setProperty("--rx", ((.5 - e.clientY / innerHeight) * 6) + "deg");
+  });
 }
 
-/* ---------- animated stat counters ---------- */
-const statEls = $$("#stats b[data-count]");
-function animateCount(el) {
-  if (reduce) return;
-  const target = parseFloat(el.dataset.count);
-  const decimals = parseInt(el.dataset.decimals || "0", 10);
-  const suffix = el.dataset.suffix || "";
-  const dur = 1400;
-  const start = performance.now();
-  const step = now => {
-    const t = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - t, 3);
-    const v = target * eased;
-    el.textContent = v.toFixed(decimals) + suffix;
-    if (t < 1) requestAnimationFrame(step);
-    else el.textContent = target.toFixed(decimals) + suffix;
-  };
-  requestAnimationFrame(step);
+/* ---------- videos always play on their own ---------- */
+const vio = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: .2 });
+function auto(v) { v.muted = true; v.loop = true; v.playsInline = true; vio.observe(v); }
+function mkVideo(f, cls) {
+  const v = document.createElement("video"); v.src = VID + f + ".mp4"; v.poster = VID + f + "-poster.jpg"; v.preload = "metadata"; auto(v); return v;
 }
-if (statEls.length && "IntersectionObserver" in window) {
-  const statIO = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { animateCount(e.target); statIO.unobserve(e.target); }
-    });
-  }, { threshold: 0.6 });
-  statEls.forEach(el => statIO.observe(el));
+$$(".window video").forEach(auto);
+addEventListener("pointerdown", () => $$("video").forEach(v => { if (v.paused && v.getBoundingClientRect().top < innerHeight && !v.closest("dialog:not([open])")) v.play().catch(() => {}); }), { once: true });
+
+/* ---------- dialogs ---------- */
+const pm = $("#pm"), lb = $("#lb");
+[pm, lb].forEach(dl => {
+  dl.querySelector(".x").onclick = () => dl.close();
+  dl.addEventListener("click", e => { if (e.target === dl) dl.close(); });
+  dl.addEventListener("close", () => dl.querySelectorAll("video").forEach(v => { v.pause(); if (dl === lb) v.removeAttribute("src"); }));
+});
+function openLB(src, cap, isVid) {
+  const im = lb.querySelector("img"), v = lb.querySelector("video");
+  im.style.display = isVid ? "none" : "block"; v.style.display = isVid ? "block" : "none";
+  if (isVid) { v.src = src; v.play().catch(() => {}); } else { im.src = src; im.alt = cap; }
+  lb.querySelector("p").textContent = cap; lb.showModal();
 }
 
 /* ---------- simulation reel ---------- */
-const V = [
-  ["cavity-bow-shock-mach2", "Bow shock contours (2D simulation), Mach 2"],
-  ["cavity-bow-shock-mach4", "Bow shock contours (2D simulation), Mach 4"],
-  ["cavity-bow-shock-mach6", "Bow shock contours (2D simulation), Mach 6"],
-  ["cavity-flow-mach2",      "Flow field (3D simulation), Mach 2"],
-  ["cavity-flow-mach4",      "Flow field (3D simulation), Mach 4"],
-  ["cavity-flow-mach6",      "Flow field (3D simulation), Mach 6"]
-];
+VIDS.forEach(([f, m, dim]) => {
+  const fig = document.createElement("figure"), cap = vcap(m, dim); fig.className = "vc"; fig.tabIndex = 0;
+  fig.append(mkVideo(f)); fig.insertAdjacentHTML("beforeend", `<figcaption>${dim === "2D" ? "2D bow shock" : "3D flow field"} · ${m}</figcaption>`);
+  const open = () => openLB(VID + f + ".mp4", cap, true);
+  fig.onclick = open; fig.onkeydown = e => { if (e.key === "Enter") open(); };
+  $("#vgrid").append(fig);
+});
 
-const player = $("#player video");
-const pcap   = $("#pcap");
-const clips  = $("#clips");
-
-function play(i) {
-  if (!player || !V[i]) return;
-  const [f, label] = V[i];
-  const p = "assets/videos/" + f;
-  player.poster = p + "-poster.jpg";
-  player.src    = p + ".mp4";
-  if (pcap) pcap.textContent = label;
-  if (clips) clips.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-  if (!reduce) player.play().catch(() => {});
-}
-
-if (clips) {
-  V.forEach(([f, label], i) => {
-    const b = document.createElement("button");
-    b.className = "clip";
-    b.type = "button";
-    b.innerHTML = `
-      <img src="assets/videos/${f}-poster.jpg" alt="" loading="lazy" decoding="async">
-      <span>${label}</span>`;
-    b.addEventListener("click", () => play(i));
-    clips.append(b);
-  });
-  play(1);
-  if (player) player.pause();
-}
-
-/* ---------- autoplay hero + project videos while visible ---------- */
-const vids = $$("video[data-inview]");
-if (!reduce && "IntersectionObserver" in window && vids.length) {
-  const io = new IntersectionObserver(entries => entries.forEach(e =>
-    e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()
-  ), { threshold: 0.4 });
-  vids.forEach(v => io.observe(v));
-}
-if (reduce) {
-  $$(".hero-media video").forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
-}
-
-/* =========================================================
-   PROJECTS DATA
-   ========================================================= */
-const PROJECTS = [
-  {
-    id: "aeroelastic",
-    type: "Master's thesis · Technion",
-    title: "Impact of Aerodynamic Modeling on Aeroelastic Simulations of Straight and Swept Wings",
-    short: "Compared MRM (strip theory), FEMAP (panel method), and EZAir (Euler CFD) for static aeroelastic prediction of highly flexible Pazy wings (straight, 10°, and 20° swept).",
-    cover: "assets/images/aeroelastic/pazy-wing.jpg",
-    tags: ["Static aeroelasticity", "Pazy Wing Benchmark", "Model fidelity", "EZAir CFD"],
-    stats: [
-      { b: "3", s: "aerodynamic models" },
-      { b: "0° / 10° / 20°", s: "sweep angles" },
-      { b: "6", s: "structural mode shapes" }
-    ],
-    body: `
-      <p>This thesis investigates how the choice of aerodynamic model changes the predicted static aeroelastic response of very flexible wings. The <b>Pazy wing benchmark</b> was used because it exhibits strong geometric nonlinearities and large deformations (tip deflections over 50% of the span), causing classical linear aeroelastic assumptions to fail.</p>
-      <p>Three fidelity levels were compared against each other within a common linear modal structural framework, defined by the static aeroelastic equilibrium equation:</p>
-      <p style="text-align:center; font-style:italic; background:#f4f7fc; padding:10px; border-radius:8px;">[GK] ξ̄ = [GF] = Φᵀ F̄ₐ</p>
-      <ul>
-        <li><b>MRM (Modal Rotation Method)</b> — Lowest fidelity. A nonlinear structural method for large deformations using strip theory with a rigid-wing constant C<sub>Lα</sub>. It does not resolve 3D or sweep effects.</li>
-        <li><b>FEMAP (Panel Method)</b> — Intermediate fidelity. A potential-flow panel/doublet-lattice approach. It provides a good balance between accuracy and cost, updating loads with the deformed shape while keeping the aerodynamic surface planar.</li>
-        <li><b>EZAir (Euler CFD)</b> — Highest fidelity. An implicit finite-volume Euler solver from ISCFDC. It resolves full 3D flow physics and captures the actual deformed geometry using a spline-based structural-aerodynamic coupling.</li>
-      </ul>
-      <h3>Structural modal basis</h3>
-      <p>The same linear modal structural basis was used for all three aerodynamic approaches: six structural mode shapes extracted from <b>FEMAP</b> — 1st bending, 2nd bending, 1st torsion, 3rd bending, 1st in-plane bending, and a coupled bending–torsion mode. An <b>EZAir</b> visualisation of all six modes (3×2 grid, red/blue deformation) is also shown, alongside the individual FEMAP mode shapes in the gallery below.</p>
-      <h3>Key Findings</h3>
-      <p>For straight wings, structural nonlinearities dominate. However, for swept wings, the 3D aerodynamics becomes critical. Load errors occur if the deformed 3D geometry is not resolved properly, indicating that aerodynamic fidelity requirements scale with planform sweep and deformation level.</p>
-    `,
-    media: [
-      { type: "img", src: "assets/images/aeroelastic/pazy-wing.jpg", cap: "Pazy wing benchmark undergoing large deformation" },
-      { type: "img", src: "assets/images/aeroelastic/swept-models.jpg", cap: "Swept Wing Models (0°, 10°, 20°)" },
-      { type: "img", src: "assets/images/aeroelastic/strip-theory.png", cap: "MRM strip-theory representation of the wing" },
-      { type: "img", src: "assets/images/aeroelastic/mrm-method.png", cap: "Segmentation and reference lines in the Modal Rotation Method" },
-      { type: "img", src: "assets/images/aeroelastic/femap-mesh.png", cap: "FEMAP panel method mesh for straight and 10° swept wings" },
-      { type: "img", src: "assets/images/aeroelastic/ezair-flow.png", cap: "EZAir CFD flow visualization over straight wing" },
-      { type: "img", src: "assets/images/aeroelastic/ezair-coupling.png", cap: "EZAir structural and aerodynamic grid coupling (20° sweep)" },
-      { type: "img", src: "assets/images/aeroelastic/ezair-mode-shapes.png", cap: "EZAir mode shapes (all 6 modes)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-1.png", cap: "Mode 1: 1st bending (FEMAP)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-2.png", cap: "Mode 2: 2nd bending (FEMAP)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-3.png", cap: "Mode 3: 1st torsion (FEMAP)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-4.png", cap: "Mode 4: 3rd bending (FEMAP)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-5.png", cap: "Mode 5: 1st in-plane bending (FEMAP)" },
-      { type: "img", src: "assets/images/aeroelastic/mode-6.png", cap: "Mode 6: Coupled bending and torsion (FEMAP)" },
-      { type: "img", src: "assets/images/aeroelastic/lift-slope.png", cap: "Lift-curve slope with elastic twist (FEMAP mesh sensitivity)" },
-      { type: "img", src: "assets/images/aeroelastic/twist.png", cap: "Twist angle comparison" },
-      { type: "img", src: "assets/images/aeroelastic/displacement.png", cap: "Wing displacement comparison" }
-    ],
-    links: [
-      { label: "IACAS 2026 Abstract", href: "#research" },
-      { label: "Email about this work", href: "mailto:suryapratapshinde22@gmail.com", primary: true }
-    ]
-  },
-  {
-    id: "cavity",
-    type: "MIT ADT & SETU research",
-    title: "Detached Eddy Simulation of Flow over a Frontal Cavity",
-    short: "2D axisymmetric frontal-cavity flows at Mach 2, 4 and 6: flow unsteadiness, bow-shock pulsation, pressure oscillations and thermal loading. Best Paper Award at ISRAADT 2022.",
-    cover: "assets/images/cavity/temp-contour-1.jpeg",
-    tags: ["DES", "k-ω SST", "ANSYS Fluent"],
-    stats: [
-      { b: "Mach 2–6", s: "freestream range" },
-      { b: "DES", s: "turbulence model" },
-      { b: "Best Paper", s: "ISRAADT 2022" }
-    ],
-    body: `
-      <p>Frontal cavities in high-speed flight produce highly unsteady flow: a bow shock stands ahead of the cavity, and its interaction with the shear layer drives pressure and thermal oscillations on the cavity face. This work characterized that behaviour at Mach 2, 4 and 6 using Detached Eddy Simulation (DES) in ANSYS Fluent with the k-ω SST model.</p>
-      <h3>Computational setup</h3>
-      <ul>
-        <li><b>Geometry:</b> 2D axisymmetric frontal cavity with a representative length-to-depth ratio.</li>
-        <li><b>Domain and grid:</b> structured multi-block grid clustered near the cavity walls and the bow-shock region to resolve the shear layer and shock-boundary interaction.</li>
-        <li><b>Turbulence model:</b> DES with the k-ω SST underlying RANS model.</li>
-        <li><b>Freestream:</b> Mach 2, 4 and 6 at a fixed altitude/static temperature.</li>
-      </ul>
-      <h3>What was studied</h3>
-      <ul>
-        <li>Flow unsteadiness and bow-shock pulsation frequency</li>
-        <li>Pressure oscillations on the cavity face</li>
-        <li>Thermal loading and temperature contours</li>
-        <li>Evolution of flow features across time stamps, visualised through Mach contours</li>
-        <li>Scaling of oscillation behaviour with freestream Mach number</li>
-      </ul>
-      <p>The study produced 2D bow-shock contour animations and 3D flow-field animations that are embedded in the simulation reel above. It received the Best Paper Award at ISRAADT 2022 and was published at AIAA SciTech 2023.</p>
-    `,
-    media: [
-      { type: "img", src: "assets/images/cavity/geometry.png", cap: "Frontal cavity geometry" },
-      { type: "img", src: "assets/images/cavity/grid.png", cap: "Computational domain and structured grid for the 2D axisymmetric cavity" },
-      { type: "img", src: "assets/images/cavity/mach-contours-timestamps.png", cap: "Flow features through Mach contours at different time stamps" },
-      { type: "img", src: "assets/images/cavity/temp-contour-1.jpeg", cap: "Temperature contour" },
-      { type: "img", src: "assets/images/cavity/temp-contour-2.jpeg", cap: "Temperature contour" },
-      { type: "img", src: "assets/images/cavity/temp-contour-3.jpeg", cap: "Temperature contour" },
-      { type: "video", src: "assets/videos/cavity-bow-shock-mach2.mp4", poster: "assets/videos/cavity-bow-shock-mach2-poster.jpg", cap: "Bow shock contours (2D simulation), Mach 2" },
-      { type: "video", src: "assets/videos/cavity-bow-shock-mach4.mp4", poster: "assets/videos/cavity-bow-shock-mach4-poster.jpg", cap: "Bow shock contours (2D simulation), Mach 4" },
-      { type: "video", src: "assets/videos/cavity-bow-shock-mach6.mp4", poster: "assets/videos/cavity-bow-shock-mach6-poster.jpg", cap: "Bow shock contours (2D simulation), Mach 6" },
-      { type: "video", src: "assets/videos/cavity-flow-mach2.mp4", poster: "assets/videos/cavity-flow-mach2-poster.jpg", cap: "Flow field (3D simulation), Mach 2" },
-      { type: "video", src: "assets/videos/cavity-flow-mach4.mp4", poster: "assets/videos/cavity-flow-mach4-poster.jpg", cap: "Flow field (3D simulation), Mach 4" },
-      { type: "video", src: "assets/videos/cavity-flow-mach6.mp4", poster: "assets/videos/cavity-flow-mach6-poster.jpg", cap: "Flow field (3D simulation), Mach 6" }
-    ],
-    links: [
-      { label: "AIAA SciTech 2023", href: "https://doi.org/10.2514/6.2023-0997", primary: true }
-    ]
-  },
-  {
-    id: "intake",
-    type: "Avex Technology · internship",
-    title: "Mixed-Compression Supersonic Intake Optimization",
-    short: "Parametric study of ramp, cowl and diffuser angles using pressure recovery and mass-flow coefficient as metrics. Presented at IAES 2024.",
-    cover: "assets/images/intake/mach-contour.png",
-    tags: ["ANSYS Fluent", "Intake design", "Parametric study"],
-    stats: [
-      { b: "2D Planar", s: "configuration" },
-      { b: "IAES 2024", s: "presented" },
-      { b: "3", s: "geometry families" }
-    ],
-    body: `
-      <p>The goal was to design and optimize a 2D planar mixed-compression supersonic intake for a representative flight condition, and to map how the primary geometric parameters influence performance.</p>
-      <p>Ramp, cowl and diffuser angles were swept in a parametric campaign in ANSYS Fluent. Two performance metrics drove the trade study:</p>
-      <ul>
-        <li><b>Pressure recovery</b> — total-pressure ratio at the engine face.</li>
-        <li><b>Mass-flow coefficient</b> — captured mass flow relative to the freestream tube.</li>
-      </ul>
-      <p>The best-performing geometry families were then examined across back-pressure cases to identify the onset of unstart and the stable operating range. The work was presented at IAES 2024.</p>
-    `,
-    media: [
-      { type: "img", src: "assets/images/intake/domain-mesh.png", cap: "Intake computational domain and mesh" },
-      { type: "img", src: "assets/images/intake/geometry.png", cap: "Intake geometry" },
-      { type: "img", src: "assets/images/intake/mach-contour.png", cap: "Mach contour without back pressure" },
-      { type: "img", src: "assets/images/intake/pressure-ratio.png", cap: "Pressure ratio along the inlet" },
-      { type: "img", src: "assets/images/intake/back-pressure-cases.png", cap: "Back-pressure parametric cases" }
-    ],
-    links: [
-      { label: "IAES 2024", href: "#research" }
-    ]
-  },
-  {
-    id: "bullet",
-    type: "MIT ADT · FME Transactions 2023",
-    title: "Bullets at Mach 2.0 Close to a Wall",
-    short: "Compared NATO 5.56 mm, APM2 7.62 mm and AK-47 7.82 mm bullets at Mach 2.0 across wall-distance ratios (h/D) from 0.5 to 3.0.",
-    cover: "assets/images/bullet/mach-contours-hd1.png",
-    tags: ["Supersonic flow", "Wall proximity", "ANSYS Fluent"],
-    stats: [
-      { b: "3", s: "bullet geometries" },
-      { b: "0.5–3.0", s: "wall-distance h/D" },
-      { b: "k-ε", s: "turbulence model" }
-    ],
-    body: `
-      <p>This study examined how proximity to a solid wall changes the aerodynamics of supersonic projectiles at Mach 2.0. Three real bullet geometries were compared:</p>
-      <ul>
-        <li>NATO 5.56 mm</li>
-        <li>APM2 7.62 mm</li>
-        <li>AK-47 7.82 mm</li>
-      </ul>
-      <p>Each was simulated across wall-distance ratios h/D from 0.5 to 3.0 on a structured grid with the k-ε turbulence model in ANSYS Fluent. Pressure-coefficient distributions along the bullet and aerodynamic coefficients were extracted as functions of h/D, revealing the wall-interference regime and where the effect becomes negligible.</p>
-      <h3>What was measured</h3>
-      <ul>
-        <li>Mach contours and computational domain/grid near the wall</li>
-        <li>Pressure coefficient along the bullet at h/D = 1.0 and 3.0</li>
-        <li>Aerodynamic coefficients versus h/D</li>
-      </ul>
-      <p>Published in <b>FME Transactions</b>, Vol. 51, No. 1, 2023 (Salunke, Shinde, Gholap &amp; Sahoo).</p>
-    `,
-    media: [
-      { type: "img", src: "assets/images/bullet/domain.png", cap: "Computational domain and grid near the wall" },
-      { type: "img", src: "assets/images/bullet/mach-contours-hd1.png", cap: "Mach contours at h/D = 1.0, three bullets" },
-      { type: "img", src: "assets/images/bullet/mach-contours-hd3.png", cap: "Mach contours at h/D = 3.0, three bullets" },
-      { type: "img", src: "assets/images/bullet/cp-hd1.png", cap: "Pressure coefficient along the bullet, h/D = 1.0" },
-      { type: "img", src: "assets/images/bullet/cp-hd3.png", cap: "Pressure coefficient along the bullet, h/D = 3.0" },
-      { type: "img", src: "assets/images/bullet/coefficients.png", cap: "Aerodynamic coefficients versus h/D" }
-    ],
-    links: [
-      { label: "FME Transactions paper", href: "https://www.researchgate.net/publication/369152924_Comparative_computational_analysis_of_NATO_556_mm_APM2_762_mm_and_AK-47_782_mm_bullet_moving_at_Mach_20_in_close_vicinity_to_the_wall", primary: true }
-    ]
-  },
-  {
-    id: "delta-wing",
-    type: "BIT Mesra · internship",
-    title: "2D Double-Delta Wing CFD Analysis",
-    short: "Led a seven-member team studying a double-delta wing at subsonic speeds, with solver validation, grid-convergence studies and a technical report.",
-    cover: "assets/images/delta-wing/delta-wing.png",
-    tags: ["Structured mesh", "Grid convergence", "Team lead"],
-    stats: [
-      { b: "7", s: "team members" },
-      { b: "Subsonic", s: "regime" },
-      { b: "2D", s: "configuration" }
-    ],
-    body: `
-      <p>The project studied a 2D double-delta wing at subsonic speeds. A seven-member team led by the author was responsible for the full CFD workflow: geometry preparation, structured meshing, solver validation, grid-convergence studies and technical reporting.</p>
-      <h3>What was covered</h3>
-      <ul>
-        <li>Structured mesh generation for the double-delta planform</li>
-        <li>Grid-convergence study to establish mesh independence</li>
-        <li>Solver validation against reference data</li>
-        <li>Presentation of the results in a formal technical report</li>
-      </ul>
-    `,
-    media: [
-      { type: "img", src: "assets/images/delta-wing/delta-wing.png", cap: "Double-delta wing geometry" }
-    ],
-    links: []
-  },
-  {
-    id: "ram-combustor",
-    type: "HEMRL Pune · internship",
-    title: "Supersonic Intake and Ram-Combustor Outlet Flow",
-    short: "Simulated intake and ram-combustor outlet flows for propulsion, assessing how freestream Mach number affects inlet performance and flow stability.",
-    cover: "assets/images/ram-combustor/ram-combustor.png",
-    tags: ["Propulsion", "ANSYS Fluent", "Ram-combustor"],
-    stats: [
-      { b: "Intake", s: "and combustor" },
-      { b: "Multiple", s: "Mach cases" },
-      { b: "HEMRL", s: "Pune" }
-    ],
-    body: `
-      <p>This internship at HEMRL (High Energy Materials Research Laboratory, Pune) involved simulating intake and ram-combustor outlet flows for a propulsion application in ANSYS Fluent.</p>
-      <p>The study assessed how the freestream Mach number affects both inlet performance and flow stability at the combustor outlet. It provided practical experience in supersonic propulsion flow modelling and the interpretation of numerical results for high-energy propulsion problems.</p>
-    `,
-    media: [
-      { type: "img", src: "assets/images/ram-combustor/ram-combustor.png", cap: "Ram-combustor outlet flow" }
-    ],
-    links: []
-  }
-];
-
-/* =========================================================
-   PROJECTS — card grid + detail modal
-   ========================================================= */
-const projGrid   = $("#proj-grid");
-const projModal  = $("#proj-modal");
-const pmClose    = $("#pm-close");
-const pmType     = $("#pm-type");
-const pmTitle    = $("#pm-title");
-const pmSub      = $("#pm-sub");
-const pmTags     = $("#pm-tags");
-const pmStats    = $("#pm-stats");
-const pmBody     = $("#pm-body");
-const pmMedia    = $("#pm-media");
-const pmLinks    = $("#pm-links");
-
-function renderCard(p) {
-  const b = document.createElement("button");
-  b.className = "proj-card";
-  b.type = "button";
-  b.setAttribute("aria-label", `Open project: ${p.title}`);
-  b.innerHTML = `
-    <div class="pc-media"><img src="${p.cover}" alt="" loading="lazy" decoding="async"></div>
-    <div class="pc-body">
-      <p class="pc-type">${p.type}</p>
-      <h3>${p.title}</h3>
-      <p>${p.short}</p>
-      <div class="pc-tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div>
-      <span class="pc-more">Read more →</span>
-    </div>`;
-  b.addEventListener("click", () => openProject(p));
-  return b;
-}
-
-if (projGrid) PROJECTS.forEach(p => projGrid.append(renderCard(p)));
-
+/* ---------- projects ---------- */
+PROJECTS.forEach(p => {
+  const b = document.createElement("button"); b.className = "row";
+  b.innerHTML = `${p.cover ? `<img class="th" src="${p.cover}" alt="">` : ""}<span class="n">${p.n}</span><span class="t">${p.title}</span><span class="y">${p.type}<br>${p.year}</span><span class="a">↗</span>`;
+  b.onmouseenter = () => { if (p.cover) { pimg.src = p.cover; peek.classList.add("show"); } };
+  b.onmouseleave = () => peek.classList.remove("show");
+  b.onclick = () => { peek.classList.remove("show"); openProject(p); };
+  $("#rows").append(b);
+});
 function openProject(p) {
-  if (!projModal) return;
-  pmType.textContent  = p.type;
-  pmTitle.textContent = p.title;
-  pmSub.textContent   = p.short;
-  pmTags.innerHTML = p.tags.map(t => `<span>${t}</span>`).join("");
-
-  pmStats.innerHTML = (p.stats || []).map(s =>
-    `<div><b>${s.b}</b><span>${s.s}</span></div>`
-  ).join("");
-
-  pmBody.innerHTML = p.body || "";
-
-  pmMedia.innerHTML = "";
-  (p.media || []).forEach(m => {
-    const fig = document.createElement("figure");
-    fig.tabIndex = 0;
-    fig.setAttribute("role", "button");
-    fig.setAttribute("aria-label", `Enlarge: ${m.cap}`);
-    if (m.type === "video") {
-      fig.innerHTML = `
-        <video src="${m.src}" poster="${m.poster || ""}" autoplay muted loop playsinline preload="metadata"></video>
-        <figcaption>▶ ${m.cap}</figcaption>`;
-      const v = fig.querySelector("video");
-      // autoplay once the modal is rendered (respecting reduced motion)
-      if (!reduce) {
-        const tryPlay = () => v.play().catch(() => {});
-        if (v.readyState >= 2) tryPlay();
-        else v.addEventListener("loadeddata", tryPlay, { once: true });
-      }
-      fig.addEventListener("mouseenter", () => { if (!reduce) v.play().catch(() => {}); });
-      fig.addEventListener("mouseleave", () => v.pause());
-      fig.addEventListener("focus",      () => { if (!reduce) v.play().catch(() => {}); });
-      fig.addEventListener("blur",       () => v.pause());
-    } else {
-      fig.innerHTML = `
-        <img src="${m.src}" alt="${m.cap}" loading="lazy" decoding="async">
-        <figcaption>${m.cap}</figcaption>`;
-    }
-    const open = () => {
-      const lb = $("#lb");
-      if (!lb) return;
-      const im = lb.querySelector("img");
-      const pEl = lb.querySelector("p");
-      if (m.type === "video") {
-        im.style.display = "none";
-        let vEl = lb.querySelector("video");
-        if (!vEl) {
-          vEl = document.createElement("video");
-          vEl.controls = true; vEl.playsInline = true;
-          vEl.style.maxHeight = "78vh"; vEl.style.width = "auto"; vEl.style.margin = "auto";
-          lb.insertBefore(vEl, im);
-        }
-        vEl.style.display = "block";
-        vEl.src = m.src;
-        vEl.poster = m.poster || "";
-        vEl.play().catch(() => {});
-        if (pEl) pEl.textContent = m.cap;
-      } else {
-        let vEl = lb.querySelector("video");
-        if (vEl) { vEl.pause(); vEl.style.display = "none"; }
-        im.style.display = "block";
-        im.src = m.src; im.alt = m.cap;
-        if (pEl) pEl.textContent = m.cap;
-      }
-      lb.showModal();
-    };
-    fig.addEventListener("click", open);
-    fig.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-    });
-    pmMedia.append(fig);
+  $("#pm-t").textContent = p.type + " · " + p.year; $("#pm-h").textContent = p.title; $("#pm-s").textContent = p.short;
+  $("#pm-g").innerHTML = p.tags.map(t => `<span>${t}</span>`).join("");
+  $("#pm-st").innerHTML = p.stats.map(s => `<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  $("#pm-b").innerHTML = p.body;
+  const m = $("#pm-m"); m.innerHTML = "";
+  if (p.videos) VIDS.forEach(([f, mm, dim]) => {
+    const fig = document.createElement("figure"); fig.append(mkVideo(f)); fig.insertAdjacentHTML("beforeend", `<figcaption>${vcap(mm, dim)}</figcaption>`);
+    fig.onclick = () => openLB(VID + f + ".mp4", vcap(mm, dim), true); m.append(fig);
   });
-
-  pmLinks.innerHTML = "";
-  (p.links || []).forEach(l => {
-    const a = document.createElement("a");
-    a.href = l.href;
-    a.textContent = l.label;
-    if (l.primary) a.className = "primary";
-    if (l.href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; }
-    pmLinks.append(a);
+  G.filter(g => g[0] === p.cat).forEach(([c, f, cap]) => {
+    const fig = document.createElement("figure"), src = `${IMG}${c}/${f}`;
+    fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption>`; fig.onclick = () => openLB(src, cap); m.append(fig);
   });
-
-  if (typeof projModal.showModal === "function") projModal.showModal();
-  const shell = projModal.querySelector(".pm-shell");
-  if (shell) shell.scrollTop = 0;
+  $("#pm-l").innerHTML = p.links.map((l, i) => `<a class="btn ${i ? "" : "solid"}" href="${l[1]}" ${l[1].startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${l[0]} ↗</a>`).join("");
+  pm.showModal(); pm.querySelector(".pm-in").scrollTop = 0;
 }
 
-/* pause all modal videos when the modal closes */
-if (projModal) {
-  if (pmClose) pmClose.addEventListener("click", () => projModal.close());
-  projModal.addEventListener("click", e => { if (e.target === projModal) projModal.close(); });
-  projModal.addEventListener("close", () => {
-    projModal.querySelectorAll("video").forEach(v => v.pause());
-  });
-}
-
-/* =========================================================
-   GALLERY (figure masonry + filters + lightbox)
-   ========================================================= */
-const G = [
-  // ---- cavity ----
-  ["cavity", "geometry.png", "Frontal cavity geometry"],
-  ["cavity", "grid.png", "Computational domain and structured grid for the 2D axisymmetric cavity"],
-  ["cavity", "mach-contours-timestamps.png", "Flow features through Mach contours at different time stamps"],
-  ["cavity", "temp-contour-1.jpeg", "Temperature contour"],
-  ["cavity", "temp-contour-2.jpeg", "Temperature contour"],
-  ["cavity", "temp-contour-3.jpeg", "Temperature contour"],
-  // ---- bullet ----
-  ["bullet", "domain.png", "Computational domain and grid near the wall"],
-  ["bullet", "mach-contours-hd1.png", "Mach contours at h/D = 1.0, three bullets"],
-  ["bullet", "mach-contours-hd3.png", "Mach contours at h/D = 3.0, three bullets"],
-  ["bullet", "cp-hd1.png", "Pressure coefficient along the bullet, h/D = 1.0"],
-  ["bullet", "cp-hd3.png", "Pressure coefficient along the bullet, h/D = 3.0"],
-  ["bullet", "coefficients.png", "Aerodynamic coefficients versus h/D"],
-  // ---- intake ----
-  ["intake", "domain-mesh.png", "Intake computational domain and mesh"],
-  ["intake", "geometry.png", "Intake geometry"],
-  ["intake", "mach-contour.png", "Mach contour without back pressure"],
-  ["intake", "pressure-ratio.png", "Pressure ratio along the inlet"],
-  ["intake", "back-pressure-cases.png", "Back-pressure parametric cases"],
-  // ---- aeroelastic ----
-  ["aeroelastic", "flow-field.png", "Flow field around the wing, Mach number and pressure"],
-  ["aeroelastic", "mesh.png", "Wing surface mesh"],
-  ["aeroelastic", "ezair-mode-shapes.png", "EZAir mode shapes (all 6 modes)"],
-  ["aeroelastic", "mode-1.png", "Mode 1: 1st bending (FEMAP)"],
-  ["aeroelastic", "mode-2.png", "Mode 2: 2nd bending (FEMAP)"],
-  ["aeroelastic", "mode-3.png", "Mode 3: 1st torsion (FEMAP)"],
-  ["aeroelastic", "mode-4.png", "Mode 4: 3rd bending (FEMAP)"],
-  ["aeroelastic", "mode-5.png", "Mode 5: 1st in-plane bending (FEMAP)"],
-  ["aeroelastic", "mode-6.png", "Mode 6: Coupled bending and torsion (FEMAP)"],
-  ["aeroelastic", "lift-slope.png", "Lift-curve slope with elastic twist: FEMAP, MRM, EZAir"],
-  ["aeroelastic", "twist.png", "Twist angle comparison"],
-  ["aeroelastic", "displacement.png", "Wing displacement comparison"],
-  ["aeroelastic", "swept-displacement.png", "Wing displacement versus sweep angle"],
-  ["aeroelastic", "swept-twist.png", "Twist angle versus sweep angle"],
-  ["aeroelastic", "swept-lift-slope.png", "Lift-curve slope versus sweep angle"]
-];
-
-const CATS = {
-  all:        "All",
-  aeroelastic:"Aeroelasticity",
-  intake:     "Supersonic intake",
-  cavity:     "Frontal cavity",
-  bullet:     "Bullets near a wall"
-};
-
-const mas     = $("#masonry");
-const filters = $("#filters");
-const lb      = $("#lb");
-
+/* ---------- gallery ---------- */
 function draw(cat) {
-  if (!mas) return;
-  mas.innerHTML = "";
+  const m = $("#masonry"); m.innerHTML = "";
   G.filter(g => cat === "all" || g[0] === cat).forEach(([c, f, cap]) => {
-    const fig = document.createElement("figure");
-    const src = `assets/images/${c}/${f}`;
-    fig.tabIndex = 0;
-    fig.setAttribute("role", "button");
-    fig.setAttribute("aria-label", `Enlarge figure: ${cap}`);
-    fig.innerHTML = `
-      <img src="${src}" alt="${cap}" loading="lazy" decoding="async">
-      <figcaption>${cap}</figcaption>`;
-    const open = () => {
-      if (!lb) return;
-      const im = lb.querySelector("img");
-      const pEl = lb.querySelector("p");
-      const vEl = lb.querySelector("video");
-      if (vEl) { vEl.pause(); vEl.style.display = "none"; }
-      if (im) { im.style.display = "block"; im.src = src; im.alt = cap; }
-      if (pEl) pEl.textContent = cap;
-      lb.showModal();
-    };
-    fig.addEventListener("click", open);
-    fig.addEventListener("keydown", e => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
-    });
-    mas.append(fig);
+    const fig = document.createElement("figure"), src = `${IMG}${c}/${f}`; fig.tabIndex = 0;
+    fig.innerHTML = `<img src="${src}" alt="${cap}" loading="lazy" decoding="async"><figcaption>${cap}</figcaption>`;
+    fig.onclick = () => openLB(src, cap); fig.onkeydown = e => { if (e.key === "Enter") openLB(src, cap); }; m.append(fig);
   });
-  if (filters) filters.querySelectorAll("button").forEach(b =>
-    b.setAttribute("aria-pressed", String(b.dataset.c === cat))
-  );
+  $$("#filters button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === cat));
 }
+Object.entries(CATS).forEach(([k, v]) => { const b = document.createElement("button"); b.dataset.c = k; b.textContent = v; b.onclick = () => draw(k); $("#filters").append(b); });
+draw("all");
 
-if (filters) {
-  Object.entries(CATS).forEach(([k, v]) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.dataset.c = k; b.textContent = v;
-    b.addEventListener("click", () => draw(k));
-    filters.append(b);
-  });
-  draw("all");
-}
-
-if (lb) {
-  const closeBtn = lb.querySelector("button");
-  if (closeBtn) closeBtn.addEventListener("click", () => lb.close());
-  lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
-  lb.addEventListener("close", () => {
-    const v = lb.querySelector("video");
-    if (v) { v.pause(); v.removeAttribute("src"); }
-  });
-}
-
-/* ---------- reveal on scroll ---------- */
-if (!reduce && "IntersectionObserver" in window) {
-  const revealIO = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add("revealed");
-        revealIO.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.12 });
-  $$(".proj-card, .pub, .tools > div, .timeline article, .edu > div").forEach(el => {
-    el.classList.add("reveal-me");
-    revealIO.observe(el);
-  });
-}
+/* ---------- research ---------- */
+$("#pubs").innerHTML = PUBS.map(([k, y, t, v, l]) => `<div class="item"><time>${y}</time><div><b>${t}</b><p>${k}. ${v}</p>${l ? `<a href="${l}" target="_blank" rel="noopener">View ↗</a>` : ""}</div></div>`).join("");
+$("#posters").innerHTML = POSTERS.map(([y, t, v, img, pdf]) => `<div class="item"><time>${y}</time><div><b>${t}</b><p>${v}</p>${pdf ? `<a href="${pdf}" target="_blank" rel="noopener"><img src="${img}" alt="Technion poster preview" loading="lazy"></a><a href="${pdf}" target="_blank" rel="noopener">Open poster ↗</a>` : ""}</div></div>`).join("");

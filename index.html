@@ -1,289 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suryapratap Shinde | Aerospace Engineer, CFD and Aeroelasticity</title>
-  <meta name="description" content="Aerospace engineer specialising in computational aerodynamics, CFD and aeroelasticity: supersonic intakes, unsteady cavity flows and very flexible wings.">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@8..32,400;8..32,500;8..32,600;8..32,700;8..32,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suryapratap Shinde | Aerospace Engineer, CFD and Aeroelasticity</title>
+<meta name="description" content="Suryapratap Shinde, aerospace engineer working on computational aerodynamics, CFD and aeroelasticity: supersonic intakes, unsteady cavity flows and very flexible wings.">
+<meta name="theme-color" content="#05070e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
-<body id="top">
+<body>
+<div id="loader"><b><span id="pct">0</span>%</b><p>Spooling up the wind tunnel</p></div>
+<canvas id="flow" aria-hidden="true"></canvas>
+<div id="cursor" aria-hidden="true"></div>
+<div id="peek" aria-hidden="true"><img alt=""></div>
 
-  <header>
-    <div class="bar" id="bar"></div>
-    <div class="wrap">
-      <a href="#top" class="logo">Suryapratap Shinde</a>
-      <button class="menu" aria-label="Menu" aria-expanded="false">Menu</button>
-      <nav>
-        <a href="#reel">Simulations</a>
-        <a href="#projects">Projects</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#research">Research</a>
-        <a href="#experience">Experience</a>
-        <a href="#contact">Contact</a>
-      </nav>
+<header class="top">
+  <a class="logo" href="#top">Suryapratap <i>Shinde</i></a>
+  <nav><a href="#reel">Simulations</a><a href="#work">Work</a><a href="#figures">Figures</a><a href="#research">Research</a><a href="#path">Path</a><a href="#contact">Contact</a></nav>
+  <button class="menu" aria-expanded="false">Menu</button>
+  <div class="bar" id="bar"></div>
+</header>
+
+<aside class="mach" aria-hidden="true"><span>Mach</span><div class="cbar"><i id="mk"></i></div><b id="mval">0.0</b></aside>
+<div class="chap" aria-hidden="true"><b id="cn">01</b>/07 <span id="ct">Hello</span></div>
+
+<main>
+<section class="hero" id="top" data-ch="Hello">
+  <div class="hero-copy">
+    <p class="kicker">Aerospace engineer · Pune, India</p>
+    <h1 data-split>Where airflow meets <i>structure.</i></h1>
+    <p class="lede">I'm Suryapratap Shinde. I work on computational aerodynamics, CFD and aeroelasticity, from supersonic intakes and unsteady cavity flows to very flexible wings.</p>
+    <div class="actions"><a class="btn solid mag" href="#work">See the work</a><a class="btn mag" href="assets/documents/Suryapratap_Resume_Job.pdf" download>Resume</a></div>
+  </div>
+  <figure class="window" id="tilt">
+    <video autoplay muted loop playsinline preload="auto" poster="assets/videos/cavity-bow-shock-mach4-poster.jpg"><source src="assets/videos/cavity-bow-shock-mach4.mp4" type="video/mp4"></video>
+    <figcaption>Mach 4 bow shock ahead of a frontal cavity · 2D detached eddy simulation</figcaption>
+  </figure>
+  <p class="scrollhint">Scroll to accelerate</p>
+</section>
+
+<div class="marquee" aria-hidden="true"><div><span>Computational aerodynamics</span><i>✦</i><span>Aeroelasticity</span><i>✦</i><span>Supersonic flows</span><i>✦</i><span>Turbulence modelling</span><i>✦</i><span>Computational aerodynamics</span><i>✦</i><span>Aeroelasticity</span><i>✦</i><span>Supersonic flows</span><i>✦</i><span>Turbulence modelling</span><i>✦</i></div></div>
+
+<section class="wrap stats" data-ch="Hello">
+  <div><b>2 yrs</b><span>aeroelasticity research at the Technion</span></div>
+  <div><b>4</b><span>internship and research organisations</span></div>
+  <div><b>3rd</b><span>in Aerospace Engineering, MIT ADT 2019 to 2023</span></div>
+  <div><b>86.7</b><span>M.Sc. coursework GPA, out of 100</span></div>
+</section>
+
+<section class="wrap" id="reel" data-ch="Simulations">
+  <h2 class="rv">Simulations <i>in motion</i></h2>
+  <p class="sub rv"><b>Bow shock contours are 2D simulations. Flow field animations are 3D simulations.</b> Frontal-cavity flow at Mach 2, 4 and 6 from my undergraduate research. They play on their own; click one to enlarge.</p>
+  <div class="vgrid" id="vgrid"></div>
+</section>
+
+<section class="wrap" id="work" data-ch="Work">
+  <h2 class="rv">Selected <i>work</i></h2>
+  <p class="sub rv">Hover to preview, click to open the full story with figures and animations.</p>
+  <div class="rows" id="rows"></div>
+</section>
+
+<section class="wrap" id="figures" data-ch="Figures">
+  <h2 class="rv">Figure <i>gallery</i></h2>
+  <p class="sub rv">Contours, meshes, mode shapes and result plots. The aeroelasticity set follows my latest thesis seminar.</p>
+  <div class="chips" id="filters"></div>
+  <div class="masonry" id="masonry"></div>
+</section>
+
+<section class="wrap" id="research" data-ch="Research">
+  <h2 class="rv">Research <i>output</i></h2>
+  <div class="cols">
+    <div>
+      <h3 class="lab">Publications</h3><div class="list" id="pubs"></div>
+      <h3 class="lab">Poster presentations</h3><div class="list" id="posters"></div>
     </div>
-  </header>
-
-  <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="kicker">Aerospace engineer in Pune, India</p>
-        <h1>I simulate how air pushes back.</h1>
-        <p class="lede">Computational aerodynamics, CFD and aeroelasticity: from supersonic intakes and unsteady cavity flows to very flexible wings. I turn flow physics into numbers you can design with.</p>
-        <div class="actions">
-          <a href="#reel" class="btn primary">Watch the simulations</a>
-          <a href="assets/documents/Suryapratap_Resume_Job.pdf" class="btn" download>Download resume</a>
-        </div>
-        <div class="stats" id="stats">
-          <div><b data-count="2" data-suffix=" yrs">2 yrs</b><span>of aeroelasticity research at the Technion</span></div>
-          <div><b data-count="4">4</b><span>internship and research organisations</span></div>
-          <div><b data-count="3" data-suffix="rd">3rd</b><span>in Aerospace Engineering, MIT ADT 2019 to 2023</span></div>
-          <div><b data-count="86.7" data-decimals="1">86.7</b><span>M.Sc. coursework GPA, out of 100</span></div>
-        </div>
-      </div>
-      <figure class="hero-media">
-        <img src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?auto=format&fit=crop&w=1200&q=80"
-             alt="Supersonic jet flow visualisation" loading="eager" decoding="async">
-        <figcaption>Computational aerodynamics — flow physics turned into design numbers</figcaption>
-      </figure>
-    </section>
-
-    <!-- ============ ABOUT ============ -->
-    <section class="about wrap">
-      <div>
-        <img src="https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=900&q=80"
-             alt="Aerospace engineer reviewing CFD results"
-             style="width:100%;height:100%;object-fit:cover;border-radius:18px;border:1px solid var(--line);box-shadow:0 24px 40px -22px rgba(43,60,255,.25);"
-             loading="lazy" decoding="async">
-      </div>
-      <div>
-        <h2>Curiosity backed by computation.</h2>
-        <p class="big">I study how aerodynamic forces, flow behaviour and structural response interact.</p>
-        <p>My work spans flexible-wing aeroelasticity, supersonic intake optimization and unsteady high-speed flows. I like turning an engineering question into a structured numerical investigation, validating the result and explaining what it means.</p>
-        <p>B.Tech in Aerospace Engineering from MIT ADT University, and M.Sc. in Aerospace Engineering from the Technion, Israel Institute of Technology.</p>
-      </div>
-    </section>
-
-    <!-- ============ SIMULATION REEL ============ -->
-    <section id="reel" class="tint">
-      <div class="wrap">
-        <h2>Simulations in motion</h2>
-        <p class="sub">Frontal-cavity flow at Mach 2, 4 and 6, from my undergraduate research. Pick a clip.</p>
-        <div class="reel">
-          <figure class="player" id="player">
-            <video controls playsinline poster="" preload="metadata"></video>
-            <figcaption id="pcap"></figcaption>
-          </figure>
-          <div class="clips" id="clips"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ PROJECTS ============ -->
-    <section id="projects" class="wrap">
-      <h2>Projects and investigations</h2>
-      <p class="sub">Academic and research work. Click any project to explore the details, figures and videos.</p>
-      <div class="proj-grid" id="proj-grid"></div>
-    </section>
-
-    <!-- ============ GALLERY ============ -->
-    <section id="gallery" class="tint">
-      <div class="wrap">
-        <h2>Figure gallery</h2>
-        <p class="sub">Contours, meshes and result plots. Click any figure to enlarge.</p>
-        <div class="chips" id="filters"></div>
-        <div class="masonry" id="masonry"></div>
-      </div>
-    </section>
-
-    <!-- ============ TOOLS ============ -->
-    <section class="wrap">
-      <h2>Technical toolkit</h2>
-      <div class="tools">
-        <div>
-          <h3>Aerodynamics and CFD</h3>
-          <p>Compressible and unsteady flow from subsonic to hypersonic, RANS and DES turbulence modelling, supersonic intake design.</p>
-          <p class="sw">ANSYS Fluent, GAMBIT, SimScale</p>
-        </div>
-        <div>
-          <h3>Aeroelasticity and structures</h3>
-          <p>Static aeroelasticity, flutter, modal analysis, finite-element modelling and load post-processing.</p>
-          <p class="sw">FEMAP, MSC Nastran, EZAir</p>
-        </div>
-        <div>
-          <h3>CAD and design</h3>
-          <p>3D modelling, technical drawings and geometry preparation for engineering concepts.</p>
-          <p class="sw">SolidWorks, AutoCAD, Creo, Fusion 360</p>
-        </div>
-        <div>
-          <h3>Computation and testing</h3>
-          <p>MATLAB workflows, subsonic wind-tunnel testing, pressure scanners, smoke and oil-flow visualization.</p>
-          <p class="sw">MATLAB, strain-gauge balance</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ RESEARCH ============ -->
-    <section id="research" class="dark">
-      <div class="wrap">
-        <h2>Research and recognition</h2>
-        <div class="rgrid">
-          <div>
-            <div class="pub">
-              <span>2026</span>
-              <div>
-                <h3>Static Aeroelastic Behaviour of Very Flexible Straight and Swept Wings</h3>
-                <p>IACAS 2026, Tel-Aviv, Israel</p>
-              </div>
-            </div>
-            <div class="pub">
-              <span>2024</span>
-              <div>
-                <h3>Designing and Optimization of a 2D Planar Mixed-Compression Supersonic Intake</h3>
-                <p>IAES 2024, Thiruvananthapuram, India</p>
-              </div>
-            </div>
-            <div class="pub">
-              <span>2023</span>
-              <div>
-                <h3>Detached Eddy Simulation of Unsteady Flow over a Frontal Cavity</h3>
-                <p>AIAA SciTech 2023, National Harbor, Maryland <a href="https://doi.org/10.2514/6.2023-0997" target="_blank" rel="noopener" style="color:#ffd84d;">[Link]</a></p>
-              </div>
-            </div>
-            <div class="pub">
-              <span>2022</span>
-              <div>
-                <h3>CFD Analysis on Mach Number Effect in the Flow Oscillations over a Frontal Cavity</h3>
-                <p>ISRAADT 2022, Best Paper Award</p>
-              </div>
-            </div>
-            <div class="pub">
-              <span>2023</span>
-              <div>
-                <h3>Comparative computational analysis of NATO 5.56 mm, APM2 7.62 mm and AK-47 7.82 mm bullet moving at Mach 2.0 in close vicinity to the wall</h3>
-                <p>Journal: Salunke, Shinde, Gholap and Sahoo, FME Transactions, Vol. 51, No. 1, 2023. <a href="https://www.researchgate.net/publication/369152924_Comparative_computational_analysis_of_NATO_556_mm_APM2_762_mm_and_AK-47_782_mm_bullet_moving_at_Mach_20_in_close_vicinity_to_the_wall" target="_blank" rel="noopener" style="color:#ffd84d;">[Link]</a></p>
-              </div>
-            </div>
-            <p class="note">Also presented posters at Technion Poster Day and other academic events.</p>
-          </div>
-          <aside>
-            <h3>Awards and honours</h3>
-            <ul>
-              <li><b>Best Paper Award</b> ISRAADT 2022 <a href="assets/documents/ISRAADT%20Best%20Paper%20Presentation.pdf" target="_blank" rel="noopener" style="color:#ffd84d;">[Certificate]</a></li>
-              <li><b>Best Presentation Award</b> RDME Conference 2022 <a href="assets/documents/RDME%20Best%20Presentation%20Certificate.pdf" target="_blank" rel="noopener" style="color:#ffd84d;">[Certificate]</a></li>
-              <li><b>Participant Certificate</b> RDME Conference 2022 <a href="assets/documents/RDME%20Participant%20Certificate.pdf" target="_blank" rel="noopener" style="color:#ffd84d;">[Certificate]</a></li>
-              <li><b>Third in the department</b> Aerospace Engineering, MIT ADT, 2019 to 2023</li>
-              <li><b>Departmental scholarship</b> 100% tuition waiver, Technion</li>
-            </ul>
-            <h3 style="margin-top:24px;">Patent &amp; Posters</h3>
-            <ul>
-              <li><b>Patent:</b> Portable Air Bubble Based Insecticide Diffuser (South African Patent 2022/11883) <a href="assets/documents/Patent%202022%2011883.pdf" target="_blank" rel="noopener" style="color:#ffd84d;">[View]</a></li>
-              <li><b>Posters:</b> <a href="assets/documents/Poster%20Day.pdf" target="_blank" rel="noopener" style="color:#ffd84d;">Technion Poster Day</a></li>
-            </ul>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ EXPERIENCE ============ -->
-    <section id="experience" class="wrap">
-      <h2>Experience</h2>
-      <div class="timeline">
-        <article>
-          <time>2024 to 2026</time>
-          <h3>Researcher, Aeroelasticity Laboratory, Technion</h3>
-          <p class="where">Haifa, Israel</p>
-          <p>M.Sc. research on aerodynamic modelling and aeroelastic simulation of straight and swept wings, ending in a thesis comparing modelling approaches.</p>
-        </article>
-        <article>
-          <time>Sep 2022 to Sep 2023</time>
-          <h3>Student Intern, Avex Technology</h3>
-          <p class="where">Dubai, UAE (Remote)</p>
-          <p>Parametric analysis of mixed-compression supersonic inlets in ANSYS Fluent. The internship became a paid engagement from April to June 2023.</p>
-        </article>
-        <article>
-          <time>Sep 2022 to Jan 2023</time>
-          <h3>Student Intern, HEMRL</h3>
-          <p class="where">Pune, India</p>
-          <p>Intake and ram-combustor outlet flow simulations for propulsion applications.</p>
-        </article>
-        <article>
-          <time>Jan to Feb 2022</time>
-          <h3>Intern, BIT Mesra</h3>
-          <p class="where">Ranchi, India</p>
-          <p>Led a seven-member team on a 2D double-delta wing at subsonic speeds.</p>
-        </article>
-        <article>
-          <time>Dec 2021 to May 2023</time>
-          <h3>Undergraduate Research Intern, SETU</h3>
-          <p class="where">Carlow, Ireland (Remote)</p>
-          <p>Frontal-cavity simulations at supersonic and hypersonic speeds using Detached Eddy Simulation.</p>
-        </article>
-      </div>
-
-      <h2 style="margin-top:64px;">Education</h2>
-      <div class="edu">
-        <div>
-          <h3>M.Sc. Aerospace Engineering</h3>
-          <p>Technion, Haifa. Coursework GPA 86.7 / 100, final examination 85 / 100, October 2023 onward.</p>
-        </div>
-        <div>
-          <h3>B.Tech Aerospace Engineering</h3>
-          <p>MIT ADT University, Pune. CGPA 8.91 / 10, First Class with Distinction, 2019 to 2023.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section id="contact" class="contact">
-      <div class="wrap">
-        <h2>Have a research question or an engineering challenge?</h2>
-        <p>I'm interested in aerospace R&amp;D, computational aerodynamics, CFD and aeroelasticity.</p>
-        <div class="actions" style="justify-content:center">
-          <a href="mailto:suryapratapshinde22@gmail.com" class="btn primary">Email</a>
-          <a href="https://www.linkedin.com/in/suryapratap-shinde/" target="_blank" rel="noopener" class="btn primary">LinkedIn</a>
-          <a href="https://www.researchgate.net/profile/Suryapratap-Shinde" target="_blank" rel="noopener" class="btn primary">ResearchGate</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <span>&copy; <span id="year"></span> Suryapratap Shinde</span>
-      <a href="#top">Back to top</a>
+    <div>
+      <h3 class="lab">Patent</h3>
+      <div class="card"><b>A Portable Air Bubble Based Insecticide Diffuser (PABBID)</b>
+        <p>South African patent 2022/11883. Lodged 1 November 2022, accepted 30 November 2022 and granted 21 December 2022 (class B01D). Co-inventors: Devabrata Sahoo, Shrikant Sude, Samruddhi Salunke, Ayush Khandelwal and me.</p>
+        <p>Crops are sprayed with bubbles of pesticide solution that rise from a diffuser held below the plants. The bubbles burst on the underside of the leaves, where many insects live, using a light and simple mechanism.</p></div>
+      <h3 class="lab">Awards and honours</h3>
+      <ul class="aw"><li><b>Best Paper Award</b>ISRAADT 2022</li><li><b>Best Presentation Award</b>RDME Conference 2022</li><li><b>Third in the department</b>Aerospace Engineering, MIT ADT, 2019 to 2023</li><li><b>Departmental scholarship</b>100% tuition waiver, Technion</li></ul>
     </div>
-  </footer>
+  </div>
+</section>
 
-  <!-- ============ PROJECT DETAIL MODAL ============ -->
-  <dialog id="proj-modal" aria-labelledby="pm-title">
-    <div class="pm-shell">
-      <button class="pm-close" id="pm-close" aria-label="Close project">✕</button>
-      <div class="pm-header">
-        <p class="pm-type" id="pm-type"></p>
-        <h2 id="pm-title"></h2>
-        <p class="pm-sub" id="pm-sub"></p>
-        <div class="tags" id="pm-tags"></div>
-      </div>
-      <div class="pm-stats" id="pm-stats"></div>
-      <div class="pm-body" id="pm-body"></div>
-      <div class="pm-media" id="pm-media"></div>
-      <div class="pm-links" id="pm-links"></div>
+<section class="wrap" id="path" data-ch="Path">
+  <h2 class="rv">Experience <i>and toolkit</i></h2>
+  <div class="cols">
+    <div class="tl">
+      <article><time>2024 to 2026</time><h3>Researcher, Aeroelasticity Laboratory, Technion</h3><p>Haifa. M.Sc. research on aerodynamic modelling and aeroelastic simulation of straight and swept wings.</p></article>
+      <article><time>Sep 2022 to Sep 2023</time><h3>Student Intern, Avex Technology</h3><p>Dubai, remote. Supersonic intake optimisation in ANSYS Fluent. Became a paid engagement from April to June 2023.</p></article>
+      <article><time>Sep 2022 to Jan 2023</time><h3>Student Intern, HEMRL</h3><p>Pune. Intake and ram-combustor outlet flow simulations.</p></article>
+      <article><time>Jan to Feb 2022</time><h3>Intern, BIT Mesra</h3><p>Ranchi. Led a seven-member team on a 2D double-delta wing.</p></article>
+      <article><time>Dec 2021 to May 2023</time><h3>Undergraduate Research Intern, SETU</h3><p>Carlow, remote. Frontal-cavity simulations with Detached Eddy Simulation.</p></article>
     </div>
-  </dialog>
+    <div>
+      <div class="card"><b>M.Sc. Aerospace Engineering, Technion</b><p>Coursework GPA 86.7 / 100, final examination 85 / 100. October 2023 onward.</p></div>
+      <div class="card"><b>B.Tech Aerospace Engineering, MIT ADT University</b><p>CGPA 8.91 / 10, First Class with Distinction, 2019 to 2023.</p></div>
+      <div class="card"><b>Toolkit</b><p><u>CFD</u> ANSYS Fluent, GAMBIT, SimScale<br><u>Aeroelasticity</u> FEMAP, MSC Nastran, EZair<br><u>CAD</u> SolidWorks, AutoCAD, Creo, Fusion 360<br><u>Computation</u> MATLAB<br><u>Testing</u> subsonic wind tunnel, pressure scanners, smoke and oil-flow visualisation</p></div>
+    </div>
+  </div>
+</section>
 
-  <!-- ============ FIGURE LIGHTBOX ============ -->
-  <dialog id="lb">
-    <button>Close</button>
-    <img src="" alt="">
-    <p></p>
-  </dialog>
+<section class="contact" id="contact" data-ch="Contact">
+  <h2 class="rv">Let's talk <i>flow.</i></h2>
+  <p>Aerospace R&amp;D, computational aerodynamics, CFD and aeroelasticity.</p>
+  <div class="actions"><a class="btn solid mag" href="mailto:suryapratapshinde22@gmail.com">Email</a><a class="btn solid mag" href="https://www.linkedin.com/in/suryapratap-shinde/" target="_blank" rel="noopener">LinkedIn</a><a class="btn solid mag" href="https://www.researchgate.net/profile/Suryapratap-Shinde" target="_blank" rel="noopener">ResearchGate</a></div>
+</section>
+</main>
+<footer><span>© <span id="year"></span> Suryapratap Shinde</span><a href="#top">Back to top ↑</a></footer>
 
-  <script src="script.js"></script>
+<dialog id="pm"><button class="x" aria-label="Close">Close</button><div class="pm-in"><p class="pt" id="pm-t"></p><h2 id="pm-h"></h2><p class="ps" id="pm-s"></p><div class="tags" id="pm-g"></div><div class="pst" id="pm-st"></div><div class="pb" id="pm-b"></div><div class="pmed" id="pm-m"></div><div class="actions" id="pm-l"></div></div></dialog>
+<dialog id="lb"><button class="x" aria-label="Close">Close</button><img alt=""><video muted loop playsinline controls></video><p></p></dialog>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
